@@ -17,9 +17,11 @@ const contentTypes = {
   ".jpg": "image/jpeg",
   ".png": "image/png",
   ".ico": "image/vnd.microsoft.icon",
+  ".mp4": "video/mp4",
   ".pdf": "application/pdf",
   ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8",
+  ".vtt": "text/vtt; charset=utf-8",
   ".webp": "image/webp",
   ".xml": "application/xml; charset=utf-8",
 };
@@ -67,19 +69,36 @@ const server = http.createServer((request, response) => {
       return;
     }
 
+    const extension = path.extname(filePath).toLowerCase();
+    const video = extension === ".mp4";
+    let streamOptions;
+    const range = video && /^bytes=(\d*)-(\d*)$/.exec(request.headers.range || "");
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, stats.size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), stats.size - 1) : stats.size - 1;
+      if (!Number.isSafeInteger(start) || start > end) {
+        response.writeHead(416, { "Content-Range": `bytes */${stats.size}` }).end();
+        return;
+      }
+      streamOptions = { start, end };
+    }
     const compressed =
       /\bgzip\b/.test(request.headers["accept-encoding"] || "") &&
-      /\.(?:html|css|js|json|svg|txt|xml|ttf)$/i.test(filePath);
-    response.writeHead(200, {
-      "Content-Type":
-        contentTypes[path.extname(filePath).toLowerCase()] ||
-        "application/octet-stream",
+      /\.(?:html|css|js|json|svg|txt|vtt|xml|ttf)$/i.test(filePath);
+    response.writeHead(streamOptions ? 206 : 200, {
+      "Content-Type": contentTypes[extension] || "application/octet-stream",
       "Cache-Control": "no-store",
       Vary: "Accept-Encoding",
-      ...(compressed ? { "Content-Encoding": "gzip" } : {}),
+      ...(video ? { "Accept-Ranges": "bytes" } : {}),
+      ...(compressed ? { "Content-Encoding": "gzip" } : { "Content-Length": stats.size }),
+      ...(streamOptions ? {
+        "Content-Range": `bytes ${streamOptions.start}-${streamOptions.end}/${stats.size}`,
+        "Content-Length": streamOptions.end - streamOptions.start + 1,
+      } : {}),
     });
+    if (request.method === "HEAD") { response.end(); return; }
     const file = fs
-      .createReadStream(filePath)
+      .createReadStream(filePath, streamOptions)
       .on("error", () => response.destroy());
     if (compressed)
       file
@@ -89,8 +108,10 @@ const server = http.createServer((request, response) => {
   });
 });
 
-server.listen(4173, "127.0.0.1", () => {
-  console.log("Static server listening at http://127.0.0.1:4173");
+const host = process.env.PORTFOLIO_HOST || "127.0.0.1";
+const port = Number(process.env.PORTFOLIO_PORT || 4173);
+server.listen(port, host, () => {
+  console.log(`Static server listening at http://${host}:${server.address().port}`);
 });
 
 function shutdown() {

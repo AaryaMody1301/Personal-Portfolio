@@ -41,7 +41,17 @@ def outline(text, style="serif", wordmark=False):
     return {"text": text, "path": pen.getCommands(), "viewBox": box}
 
 items = {"wordmark": outline("Aarya Mody", wordmark=True)}
-for key, text in {"driftdoctor": "DriftDoctor", "stockpulse": "StockPulse", "sales-forecasting": "Sales Forecasting", "games-line-1": "Video Game Sales", "games-line-2": "Dashboard", "tagline-1": "From complex data", "tagline-2": "to clear decisions."}.items():
+for key, text in {
+    "prooflane": "Prooflane",
+    "driftdoctor": "DriftDoctor",
+    "stockpulse": "StockPulse",
+    "forecast-line-1": "Time-series forecasting",
+    "forecast-line-2": "benchmark",
+    "games-line-1": "Video Game Sales",
+    "games-line-2": "Dashboard",
+    "tagline-1": "I build data pipelines",
+    "tagline-2": "you can verify.",
+}.items():
     items[key] = outline(text)
 for key, text in {"positioning": "DATA ANALYTICS & ENGINEERING", "selected": "AARYA MODY / SELECTED WORK", "domain": "aaryamody.app", "evidence": "EVIDENCE. APPROACH. LIMITATIONS."}.items():
     items[key] = outline(text, "sans")

@@ -60,8 +60,8 @@ if(capabilityControls) {
   });
 }
 
-const progress=document.querySelector(".reading-progress span"),navLinks=[...document.querySelectorAll(".desktop-nav a")],chapters=[...document.querySelectorAll(".project-chapter")];
-let scrollQueued=false,activeChapter=-1;
+const progress=document.querySelector(".reading-progress span"),navLinks=[...document.querySelectorAll(".desktop-nav a")];
+let scrollQueued=false;
 function updateReading() {
   scrollQueued=false;
   const height=document.documentElement.scrollHeight-innerHeight;
@@ -70,16 +70,6 @@ function updateReading() {
     let current="hero";
     for(const id of ["hero","projects","experience","about","contact"])if(document.getElementById(id)?.getBoundingClientRect().top<innerHeight*.45)current=id;
     for(const link of navLinks) {if(link.hash===`#${current}`)link.setAttribute("aria-current","location");else link.removeAttribute("aria-current");}
-  }
-  if(chapters.length) {
-    let active=0;chapters.forEach((chapter,index)=>{if(chapter.getBoundingClientRect().top<innerHeight*.5)active=index;});
-    if(active!==activeChapter) {
-      activeChapter=active;
-      chapters.forEach((chapter,index)=>chapter.classList.toggle("is-active",index===active));
-      document.querySelector("[data-work-current]").textContent=String(active+1).padStart(2,"0");
-      document.querySelector("[data-work-title]").textContent=chapters[active].querySelector("h3 a").textContent.trim();
-      document.dispatchEvent(new CustomEvent("portfolio:chapter",{detail:{index:active}}));
-    }
   }
 }
 function queueReading(){if(!scrollQueued){scrollQueued=true;requestAnimationFrame(updateReading);}}

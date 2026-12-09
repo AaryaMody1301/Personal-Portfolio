@@ -3,7 +3,7 @@ import { resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { root, digest, prepareAssets } from "./prepare-assets.mjs";
 import { baseURL, reportsRoot, referenceRoot, auditMetadata } from "./audit-target.mjs";
-const mimeTypes = {html:"text/html",json:"application/json",css:"text/css",js:/(?:java|ecma)script/,pdf:"application/pdf",woff2:"font/woff2",ttf:/font\/ttf|application\/(?:octet-stream|x-font-ttf)/,webp:"image/webp",jpg:"image/jpeg",png:"image/png",ico:/image\/(?:vnd\.microsoft\.icon|x-icon)/,svg:"image/svg+xml",xml:/(?:text|application)\/xml/,txt:"text/plain",glb:/model\/gltf-binary|application\/octet-stream/,hdr:"application/octet-stream"};
+const mimeTypes = {html:"text/html",json:"application/json",css:"text/css",js:/(?:java|ecma)script/,pdf:"application/pdf",woff2:"font/woff2",ttf:/font\/ttf|application\/(?:octet-stream|x-font-ttf)/,webp:"image/webp",jpg:"image/jpeg",png:"image/png",ico:/image\/(?:vnd\.microsoft\.icon|x-icon)/,svg:"image/svg+xml",xml:/(?:text|application)\/xml/,txt:"text/plain",glb:/model\/gltf-binary|application\/octet-stream/,hdr:"application/octet-stream",mp4:"video/mp4",vtt:"text/vtt"};
 export async function verifyDeployment(siteUrl=baseURL,{referenceDir=root}={}) {
  if(resolve(referenceDir)===resolve(root)) await prepareAssets({check:true});
  const manifestBytes=await readFile(resolve(referenceDir,"assets/manifest.json"));
