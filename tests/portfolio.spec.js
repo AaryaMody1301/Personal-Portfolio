@@ -1,15 +1,20 @@
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 const { createHash } = require("node:crypto");
+const { isWindowsWebKitMediaControlError } = require("../scripts/browser-page-errors.cjs");
 const routes=["/","/projects/prooflane/","/projects/driftdoctor/","/projects/stockpulse/","/projects/sales-forecasting/","/projects/video-game-sales-dashboard/"];
 const labels=["Aarya Mody","Prooflane","DriftDoctor","StockPulse","Vehicle Price Forecasting","Video Game Sales Dashboard"];
 async function stable(page){await page.evaluate(()=>document.fonts.ready);}
-for(const [index,route] of routes.entries())test(`static page, resources, metadata and accessibility: ${labels[index]}`,async({page})=>{
- const errors=[],removed=[];page.on("pageerror",error=>errors.push(error.message));page.on("request",request=>{if(/\.(glb|hdr)|\/world[.\-]|world-poster/.test(request.url()))removed.push(request.url());});
+for(const [index,route] of routes.entries())test(`static page, resources, metadata and accessibility: ${labels[index]}`,async({page,browserName},testInfo)=>{
+ const errors=[],nativeControlErrors=[],removed=[];page.on("pageerror",error=>{
+  if(index===1&&isWindowsWebKitMediaControlError(error,{platform:process.platform,browserName}))nativeControlErrors.push({name:error.name,message:error.message,stack:error.stack});
+  else errors.push(error.message);
+ });page.on("request",request=>{if(/\.(glb|hdr)|\/world[.\-]|world-poster/.test(request.url()))removed.push(request.url());});
  const response=await page.goto(route);expect(response.status()).toBe(200);await stable(page);await expect(page.locator("h1")).toHaveCount(1);await expect(page.locator("h1")).toBeVisible();await expect(page).toHaveTitle(new RegExp(labels[index]));
  if(index===0)await expect(page.locator("h1")).toHaveText("I build data pipelines you can verify.");
  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://aaryamody.app"+route);await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content",/https:\/\/aaryamody\.app\/assets\/images\/og-.*\.jpg/);
  const scan=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();expect(scan.violations).toEqual([]);expect(errors).toEqual([]);expect(removed).toEqual([]);
+ if(nativeControlErrors.length){testInfo.annotations.push({type:"browser limitation",description:"Windows WebKit 26.5 native media-control DurationFormat exception; exact isolated-world stack retained in attachment. Portfolio script exceptions still fail."});await testInfo.attach("windows-webkit-native-controls",{body:JSON.stringify(nativeControlErrors,null,2),contentType:"application/json"});}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 test("three featured projects, fourteen archive projects and native disclosure",async({page})=>{

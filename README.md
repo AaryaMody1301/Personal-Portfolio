@@ -45,6 +45,8 @@ Install browsers once with `npx playwright install --with-deps chrome firefox we
 
 Reports use ignored `reports/local/` or `reports/live/` folders. Set `PORTFOLIO_REPORTS_DIR` to a unique directory under `reports/`. Targeted checks remain separate from final full-suite evidence. Review visual changes before updating Linux Chromium baselines; CI never approves new screenshots automatically.
 
+Windows WebKit 26.5 in Playwright 1.61.1 throws a `Temporal.Duration` exception from its isolated native video-control time label before metadata loads. The Prooflane page check records only that exact platform, error and native stack as an annotated browser limitation, with the full stack attached. Site-script errors and changed stacks still fail. Linux WebKit and Chromium retain independent media/page checks; remove this narrow harness exception when the pinned Windows engine is fixed.
+
 Target-aware tools accept `PORTFOLIO_BASE_URL` (default http://127.0.0.1:4173/) and `PORTFOLIO_REFERENCE_DIR` for an extracted rollback. Verification reads both version-1 historical manifests and version-2 multi-page manifests.
 
 ## Sources and identity
