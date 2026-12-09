@@ -8,12 +8,15 @@
 *.jpeg binary
 *.webp binary
 *.woff2 binary
+*.mp4 binary
 
 # Copies generated from the corresponding unversioned sources.
 assets/css/style.*.css linguist-generated=true
 assets/images/*.*.webp linguist-generated=true
 assets/images/og-image.*.jpg linguist-generated=true
 assets/images/favicon.*.svg linguist-generated=true
+assets/media/*.*.mp4 linguist-generated=true
+assets/media/*.*.vtt linguist-generated=true
 
 *.glb binary
 *.hdr binary

@@ -1,20 +1,22 @@
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 const { createHash } = require("node:crypto");
-const routes=["/","/projects/driftdoctor/","/projects/stockpulse/","/projects/sales-forecasting/","/projects/video-game-sales-dashboard/"];
-const labels=["Aarya Mody","DriftDoctor","StockPulse","Sales Forecasting","Video Game Sales Dashboard"];
+const routes=["/","/projects/prooflane/","/projects/driftdoctor/","/projects/stockpulse/","/projects/sales-forecasting/","/projects/video-game-sales-dashboard/"];
+const labels=["Aarya Mody","Prooflane","DriftDoctor","StockPulse","Vehicle Price Forecasting","Video Game Sales Dashboard"];
 async function stable(page){await page.evaluate(()=>document.fonts.ready);}
 for(const [index,route] of routes.entries())test(`static page, resources, metadata and accessibility: ${labels[index]}`,async({page})=>{
  const errors=[],removed=[];page.on("pageerror",error=>errors.push(error.message));page.on("request",request=>{if(/\.(glb|hdr)|\/world[.\-]|world-poster/.test(request.url()))removed.push(request.url());});
  const response=await page.goto(route);expect(response.status()).toBe(200);await stable(page);await expect(page.locator("h1")).toHaveCount(1);await expect(page.locator("h1")).toBeVisible();await expect(page).toHaveTitle(new RegExp(labels[index]));
- if(index===0)await expect(page.locator("h1")).toHaveText("From complex data to clear decisions.");
+ if(index===0)await expect(page.locator("h1")).toHaveText("I build data pipelines you can verify.");
  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://aaryamody.app"+route);await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content",/https:\/\/aaryamody\.app\/assets\/images\/og-.*\.jpg/);
  const scan=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();expect(scan.violations).toEqual([]);expect(errors).toEqual([]);expect(removed).toEqual([]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
-test("four case studies, ten archived projects, native disclosure and old archive links",async({page})=>{
- await page.goto("/");await expect(page.locator(".project-card")).toHaveCount(4);await expect(page.locator(".archive-item")).toHaveCount(10);await expect(page.locator("#archive")).not.toHaveAttribute("open","");
+test("three featured projects, fourteen archive projects and native disclosure",async({page})=>{
+ await page.goto("/");await expect(page.locator(".project-card h3")).toHaveText(["Prooflane","DriftDoctor","StockPulse"]);await expect(page.locator(".archive-item")).toHaveCount(14);await expect(page.locator("#archive")).not.toHaveAttribute("open","");
  await page.locator("#archive>summary").click();await expect(page.locator("#work-sql-practice-project")).toBeVisible();await expect(page.locator("#archive")).not.toContainText("StockPulse");
+ await expect(page.locator('#archive a[href="/projects/sales-forecasting/"]')).toBeVisible();
+ await expect(page.locator('#archive a[href="/projects/video-game-sales-dashboard/"]')).toBeVisible();
  await page.goto("/?view=world#island-originkeep");await expect(page).toHaveURL(/\/#work-originkeep$/);await expect(page.locator("#work-originkeep")).toBeVisible();await expect(page.locator("#archive")).toHaveAttribute("open","");
 });
 test("project navigation, refresh, return and native history",async({page})=>{
@@ -28,8 +30,58 @@ test("legacy selected routes preserve campaign data without redirect loops",asyn
  await page.goto("/?view=read#%E0%A4%A");await expect(page.locator("h1")).toBeVisible();
 });
 test("no JavaScript keeps all projects, anchors, case studies and resume usable",async({browser,page})=>{
- const context=await browser.newContext({javaScriptEnabled:false,viewport:page.viewportSize()});const noJS=await context.newPage();
- try{await noJS.goto("/");await expect(noJS.locator("#archive")).toHaveAttribute("open","");await expect(noJS.locator("#work-sql-practice-project")).toBeVisible();await noJS.goto("/#island-compatforge");await expect(noJS.locator("#work-compatforge")).toBeVisible();for(const route of routes.slice(1)){await noJS.goto(route);await expect(noJS.locator("#limitations")).toBeVisible();await expect(noJS.locator('a[href="/assets/docs/AaryaMody_Resume.pdf"]').first()).toHaveAttribute("download","");}}finally{await context.close();}
+ const context=await browser.newContext({javaScriptEnabled:false,viewport:page.viewportSize()});
+ const noJS=await context.newPage();
+ try {
+  await noJS.goto("/");
+  await expect(noJS.locator(".prooflane-preview")).toContainText("Checkout blocked.");
+  await expect(noJS.locator("#archive")).toHaveAttribute("open","");
+  await expect(noJS.locator("#work-sql-practice-project")).toBeVisible();
+  await noJS.goto("/#island-compatforge");
+  await expect(noJS.locator("#work-compatforge")).toBeVisible();
+  for(const route of routes.slice(1)) {
+   await noJS.goto(route);
+   await expect(noJS.locator("#limitations")).toBeVisible();
+   await expect(noJS.locator('a[href="/assets/docs/AaryaMody_Resume.pdf"]').first()).toHaveAttribute("download","");
+  }
+  await noJS.goto("/projects/prooflane/#demo");
+  const transcript=noJS.locator(".demo-transcript > summary");
+  await transcript.focus();
+  await transcript.press("Enter");
+  await expect(noJS.locator(".demo-transcript ol")).toBeVisible();
+ } finally {
+  await context.close();
+ }
+});
+test("Prooflane loads only its poster until play and serves captions and playable video",async({page,request},testInfo)=>{
+ test.skip(testInfo.project.name!=="desktop","Media transport is covered once");
+ const recordings=[];
+ page.on("request",resource=>{if(/\/assets\/media\//.test(resource.url()))recordings.push(resource.url());});
+ await page.goto("/");
+ const preview=page.locator(".prooflane-preview");
+ await expect(preview).toContainText("ord_102");
+ await expect(preview).toContainText("ord_902");
+ await expect(preview.locator("dd").filter({hasText:"$285"})).toHaveCount(2);
+ await expect(page.locator("video")).toHaveCount(0);
+ expect(recordings).toEqual([]);
+ await page.goto("/projects/prooflane/#demo");
+ const video=page.locator("#demo video");
+ await expect(video).toHaveAttribute("controls","");
+ await expect(video).toHaveAttribute("preload","none");
+ await expect(video).not.toHaveAttribute("autoplay","");
+ const source=await video.locator('source[type="video/mp4"]').getAttribute("src");
+ const captions=await video.locator('track[kind="captions"]').getAttribute("src");
+ expect(source).toMatch(/\.\w{12}\.mp4$/);
+ expect(captions).toMatch(/\.\w{12}\.vtt$/);
+ expect(recordings).toEqual([]);
+ const clip=await request.get(source,{headers:{Range:"bytes=0-1"}});
+ expect(clip.status()).toBe(206);
+ expect(clip.headers()["content-type"]).toContain("video/mp4");
+ expect(clip.headers()["content-range"]).toMatch(/^bytes 0-1\/\d+$/);
+ expect((await clip.body()).length).toBe(2);
+ const text=await request.get(captions);
+ expect(text.headers()["content-type"]).toContain("text/vtt");
+ expect(await text.text()).toMatch(/^WEBVTT/);
 });
 test("copy email reports success and denial provides a selectable fallback",async({page})=>{
  await page.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async value=>{window.copiedEmail=value;}}}));await page.goto("/#contact");await page.locator("[data-copy-email]").click();await expect(page.locator("#copy-status")).toHaveText("Email address copied.");expect(await page.evaluate(()=>window.copiedEmail)).toBe("aaryamody5@gmail.com");
@@ -72,7 +124,7 @@ test("previous case-study paths redirect once and retain campaign parameters",as
  expect((await request.get("/projects/unknown.html",{maxRedirects:0})).status()).toBe(404);
 });
 test("visual baseline: homepage and StockPulse",async({page},testInfo)=>{
- test.skip(process.platform!=="win32"||!["desktop","mobile"].includes(testInfo.project.name),"Reviewed Windows Chrome baselines");
+ test.skip(process.platform!=="linux"||!["desktop","mobile"].includes(testInfo.project.name),"Reviewed Linux Chromium baselines");
  await page.emulateMedia({reducedMotion:"reduce"});
  await page.goto("/");await stable(page);await expect(page).toHaveScreenshot("portfolio-home.png");await page.goto("/projects/stockpulse/");await stable(page);await expect(page).toHaveScreenshot("stockpulse-case.png");
 });

@@ -1,6 +1,6 @@
 # Content and asset sources
 
-Reviewed 24 October 2026. The supplied resume is authoritative for employment, education, contact details, availability and professional skills. The original resume SHA-256 is `15476b1a5a2b94611d5f867aa1d64826a2b0978279c4053585794b9908fcf9f8`. Both supplied portrait files retain their original bytes.
+The supplied resume is authoritative for employment, education, contact details, availability and professional skills. The original resume SHA-256 is `15476b1a5a2b94611d5f867aa1d64826a2b0978279c4053585794b9908fcf9f8`. Both supplied portrait files retain their original bytes. The Brentwood replay example uses illustrative order events and describes dry-run and sandbox validation.
 
 The actual title is Data Analyst I; Data Analytics & Engineering is positioning. Professional SQL/Python/Databricks/Power BI work is distinguished from personal-project technologies. PL-300 is an exam-preparation course; English C2 and German A2 are self-assessed. No new professional impact figures, credentials, testimonials or relocation claims are introduced.
 
@@ -10,12 +10,13 @@ The interactive panels are source-based portfolio implementations of selected wo
 
 | Demonstration | Pinned revision | Evidence and qualification |
 | --- | --- | --- |
+| Prooflane | `fe2f07c004071f441caf11e2156426a01b5df6dd` | [Original recording, screenshot, and captions](https://github.com/AaryaMody1301/Prooflane/tree/fe2f07c004071f441caf11e2156426a01b5df6dd/submission/media). The homepage projects two rows from the published synthetic CSV comparison. The recorded workflow separates failed source checks and approval from a separate verified PayPal sandbox run. |
 | DriftDoctor | `0760ce3772678fdb7309b467f41f0371c1c10feb` | [Published ambiguity trajectory](https://github.com/AaryaMody1301/DriftDoctor/blob/0760ce3772678fdb7309b467f41f0371c1c10feb/evidence/phase9/agent-fallback-demo.json): before/after SQL, recorded build 2 → 0, one bounded model call and seven passing oracle checks. Held-out synthetic example outside the twelve-case primary benchmark; portfolio controls do not rerun dbt or a model. |
 | StockPulse | `16f7dedd66af4d74d1f2fd3f68de255deaae1d5e` | [Synthetic seed](https://github.com/AaryaMody1301/StockPulse/blob/16f7dedd66af4d74d1f2fd3f68de255deaae1d5e/scripts/seed-demo.ts): three quarters, four USD metrics, concepts and deterministic metric/fact keys. Fictional DEMO company, demo-gaap taxonomy and example.com filing-like links. |
-| Sales Forecasting | `8e8f89947dee09edb3d5d0ef3345ab23320ee714` | [32 observed weeks](https://github.com/AaryaMody1301/Sales-Forcasting-Using-Time-Series-Analysis/blob/8e8f89947dee09edb3d5d0ef3345ab23320ee714/data/benchmarks/car_prices_weekly_median.csv) and [published benchmark](https://github.com/AaryaMody1301/Sales-Forcasting-Using-Time-Series-Analysis/blob/8e8f89947dee09edb3d5d0ef3345ab23320ee714/docs/RELEASE_BENCHMARK.md). Weekly median vehicle price, 24 initial training weeks and two four-week holdouts. |
+| Vehicle Price Forecasting | `8e8f89947dee09edb3d5d0ef3345ab23320ee714` | [32 observed weeks](https://github.com/AaryaMody1301/Sales-Forcasting-Using-Time-Series-Analysis/blob/8e8f89947dee09edb3d5d0ef3345ab23320ee714/data/benchmarks/car_prices_weekly_median.csv) and [published benchmark](https://github.com/AaryaMody1301/Sales-Forcasting-Using-Time-Series-Analysis/blob/8e8f89947dee09edb3d5d0ef3345ab23320ee714/docs/RELEASE_BENCHMARK.md). Weekly median vehicle price, 24 initial training weeks and two four-week holdouts. |
 | Video Game Sales Dashboard | `6a843ac9b37283bf197b93fe12f8c1041abfb39a` | [Original sample generator and cleaning](https://github.com/AaryaMody1301/Video-Game-Sales-Dashboard/blob/6a843ac9b37283bf197b93fe12f8c1041abfb39a/src/data/data_loader.py): 30 synthetic seed-42 games; float32 sales, original cleaning and missing critic scores retained. |
 
-Every fixture includes its source URL, revision, Git blob identity and raw-source SHA-256. [Fixture checksums](../src/fixtures/checksums.json) protect the checked-in browser inputs:
+The four browser-interactive fixtures include their source URLs, revisions, Git blob identities, and raw-source SHA-256 hashes. [Fixture checksums](../src/fixtures/checksums.json) protect those inputs. The [Prooflane comparison](../src/fixtures/prooflane.json) points to its pinned original CSVs. The case publishes the exact original video and poster bytes, with the original fourteen caption cues converted to WebVTT and a text transcript.
 
 | Fixture | SHA-256 |
 | --- | --- |
@@ -48,7 +49,7 @@ Newsreader and Inter are self-hosted. [Exact font sources](../assets/licenses/Fo
 
 The uppercase AM geometry is original. `src/brand.mjs` and checked-in `src/brand-type.json` are the canonical identity inputs. Wordmark/social text outlines derive from bundled fonts using FontTools 4.67.0 with Brotli support; the one-time script records font hashes and axis settings. Newsreader uses weight 450/optical size 36; Inter uses weight 500. Wordmark spacing is optically adjusted. `scripts/outline-brand-type.py` reproduces the outline export; normal builds need no Python.
 
-Node/Sharp generates the horizontal/compact/reversed SVGs, PNG/ICO favicons, Apple touch icon and five social previews from those paths. These exports do not depend on installed system fonts. Lucide imports remain narrow. GSAP 3.15.0/ScrollTrigger drives coordinated motion. Its npm package provides copyright headers and a standard-license URL rather than a separate LICENSE file; preserve those supplied notices verbatim in the combined notices and linked bundle notice. The official license URL redirected to GSAP's offline page during this review; no replacement legal text was fabricated.
+Node/Sharp generates the horizontal/compact/reversed SVGs, PNG/ICO favicons, Apple touch icon, and a social preview for each public page from those paths. These exports do not depend on installed system fonts. Lucide imports remain narrow. GSAP 3.15.0/ScrollTrigger drives coordinated motion. Preserve the supplied GSAP copyright and standard-license notices verbatim in the combined notices and linked bundle notice.
 
 Research included Motion/Lens Bloom, Landdding, Siteinspire, 60fps, Recent, Footer Design, Rauno Freiberg and the user's other supplied resources. No paid assets or templates were copied. Godly redirected to Recent; On.design required authentication. Reference-to-feature mapping is in the [redesign plan](portfolio-improvement-plan.md).
 

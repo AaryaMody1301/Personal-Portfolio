@@ -16,7 +16,7 @@ export async function checkLinks(){
  try{
   const page=await browser.newPage({javaScriptEnabled:false});
   for(const item of manifest.pages){const url=new URL(item.path.replace(/index\.html$/,""),baseURL);const response=await page.goto(url.href);if(!response.ok())throw new Error(`${item.path}: HTTP ${response.status()}`);
-   const data=await page.evaluate(()=>({ids:[...document.querySelectorAll("[id]")].map(n=>n.id),urls:[...document.querySelectorAll("[href],[src],[srcset]")].flatMap(n=>[n.getAttribute("href"),n.getAttribute("src"),...(n.getAttribute("srcset")||"").split(",").map(v=>v.trim().split(/\s+/)[0])]).filter(Boolean),meta:[...document.querySelectorAll('meta[property="og:image"],meta[property="og:url"],meta[name="twitter:image"]')].map(n=>n.content)}));
+   const data=await page.evaluate(()=>({ids:[...document.querySelectorAll("[id]")].map(n=>n.id),urls:[...document.querySelectorAll("[href],[src],[srcset],[poster]")].flatMap(n=>[n.getAttribute("href"),n.getAttribute("src"),n.getAttribute("poster"),...(n.getAttribute("srcset")||"").split(",").map(v=>v.trim().split(/\s+/)[0])]).filter(Boolean),meta:[...document.querySelectorAll('meta[property="og:image"],meta[property="og:url"],meta[name="twitter:image"]')].map(n=>n.content)}));
    if(new Set(data.ids).size!==data.ids.length)throw new Error("Duplicate IDs on "+item.path);ids.set(url.pathname,data.ids);for(const value of [...data.urls,...data.meta])add(value,item.path,url);add(url.href,item.path);
   }
   for(const item of manifest.assets){add(item.path,"manifest");if(item.path.endsWith(".css")){const url=new URL(item.path,baseURL),css=await readFile(resolve(root,item.path),"utf8");for(const match of css.matchAll(/url\(\s*["']?([^"'\s)]+)["']?\s*\)/g))add(match[1],item.path,url);}}

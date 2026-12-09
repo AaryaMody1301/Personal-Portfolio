@@ -2,10 +2,18 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile, readdir, unlink } from "node:fs/promises";
 import { dirname, basename, extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { featured, pagePaths } from "../src/content.mjs";
+import { caseProjects, pagePaths } from "../src/content.mjs";
 export const root = fileURLToPath(new URL("../", import.meta.url));
 export const digest = bytes => createHash("sha256").update(bytes).digest("hex");
-const leaves = ["assets/fonts/inter-latin-variable.woff2","assets/fonts/newsreader-latin-variable.woff2","assets/images/portrait.webp","assets/images/portrait-small.webp","assets/images/favicon.svg","assets/images/og-image.jpg",...featured.flatMap(p=>[`assets/images/projects/${p.slug}.svg`,`assets/images/og-${p.slug}.jpg`]),...['monogram.svg','monogram-reversed.svg','wordmark.svg','logo.svg','logo-reversed.svg','favicon-16.png','favicon-32.png','favicon-48.png','favicon.ico','apple-touch-icon.png'].map(file=>`assets/brand/${file}`),"assets/licenses/THIRD-PARTY-NOTICES.txt","assets/licenses/Inter-OFL.txt","assets/licenses/Newsreader-OFL.txt","assets/licenses/Font-Sources.txt"];
+const caseAssets = caseProjects.flatMap(({slug})=>[
+ `assets/images/og-${slug}.jpg`,
+ ...(slug === "prooflane" ? [
+  "assets/images/projects/prooflane-source-failure.png",
+  "assets/media/prooflane-demo.mp4",
+  "assets/media/prooflane-demo.en.vtt",
+ ] : [`assets/images/projects/${slug}.svg`]),
+]);
+const leaves = ["assets/fonts/inter-latin-variable.woff2","assets/fonts/newsreader-latin-variable.woff2","assets/images/portrait.webp","assets/images/portrait-small.webp","assets/images/favicon.svg","assets/images/og-image.jpg",...caseAssets,...['monogram.svg','monogram-reversed.svg','wordmark.svg','logo.svg','logo-reversed.svg','favicon-16.png','favicon-32.png','favicon-48.png','favicon.ico','apple-touch-icon.png'].map(file=>`assets/brand/${file}`),"assets/licenses/THIRD-PARTY-NOTICES.txt","assets/licenses/Inter-OFL.txt","assets/licenses/Newsreader-OFL.txt","assets/licenses/Font-Sources.txt"];
 const parents = ["assets/css/style.css", "assets/js/app.js"];
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const pattern = source => {const ext=extname(source);return new RegExp(`${escape(source.slice(0,-ext.length))}(?:\\.[a-f0-9]{12})?${escape(ext)}`,"g");};

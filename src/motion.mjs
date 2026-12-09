@@ -47,11 +47,10 @@ export function initializeMotion() {
       else document.documentElement.dataset.motionReady="true";
       const desktop=gsap.matchMedia();
       desktop.add("(min-width: 900px) and (min-height: 650px)",()=>{
-        if(story)ScrollTrigger.create({trigger:"#hero",start:"top 90px",end:"bottom 170px",onUpdate:self=>{
+        if(story)ScrollTrigger.create({trigger:story,start:"top 80%",end:"bottom 30%",onUpdate:self=>{
           if(heldAt!==null) {if(Math.abs(scrollY-heldAt)<5)return;heldAt=null;}
           const next=Math.min(3,Math.floor(self.progress*4));if(next!==stage)setStage(next);
         }});
-        for(const chapter of document.querySelectorAll(".project-chapter"))gsap.fromTo(chapter.querySelector(".chapter-media"),{y:18},{y:0,ease:"none",scrollTrigger:{trigger:chapter,start:"top 85%",end:"top 25%",scrub:.5}});
       });
       const line=document.querySelector(".experience-line");
       if(line)gsap.fromTo(line,{scaleY:.08},{scaleY:1,transformOrigin:"top",ease:"none",scrollTrigger:{trigger:"#experience",start:"top 80%",end:"bottom 75%",scrub:.4}});
@@ -63,12 +62,6 @@ export function initializeMotion() {
   preference.addEventListener("change",()=>{choice=preference.value;try{localStorage.setItem("portfolio-motion",choice);}catch{}configure();});
   system.addEventListener("change",()=>{if(choice==="system")configure();});
   configure();
-  document.addEventListener("portfolio:chapter",event=>{
-    if(reduced()||document.hidden)return;
-    const chapter=document.querySelectorAll(".project-chapter")[event.detail.index];
-    const targets=[...chapter.querySelectorAll(".chapter-title,.chapter-headline"),document.querySelector(".work-counter")];
-    gsap.fromTo(targets,{y:10},{y:0,duration:.4,stagger:.035,ease:"power2.out",overwrite:true,clearProps:"transform"});
-  });
   document.addEventListener("demo:change",event=>{
     if(reduced()||document.hidden)return;
     const root=event.target;

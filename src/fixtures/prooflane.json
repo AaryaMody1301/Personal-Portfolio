@@ -1,0 +1,17 @@
+{
+  "source": {
+    "revision": "7973c49d60f95c34e9fa0c1de05c224c03b71345",
+    "originalUrl": "https://github.com/AaryaMody1301/Prooflane/blob/7973c49d60f95c34e9fa0c1de05c224c03b71345/examples/source.csv",
+    "deliveredUrl": "https://github.com/AaryaMody1301/Prooflane/blob/7973c49d60f95c34e9fa0c1de05c224c03b71345/examples/substituted.csv"
+  },
+  "sourceRows": [
+    { "orderId": "ord_101", "revenueCents": 12500 },
+    { "orderId": "ord_102", "revenueCents": 8500 },
+    { "orderId": "ord_103", "revenueCents": 7500 }
+  ],
+  "deliveredRows": [
+    { "orderId": "ord_101", "revenueCents": 12500 },
+    { "orderId": "ord_902", "revenueCents": 8500 },
+    { "orderId": "ord_103", "revenueCents": 7500 }
+  ]
+}

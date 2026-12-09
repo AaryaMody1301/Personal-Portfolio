@@ -11,19 +11,18 @@ test("hero stages respond to keyboard, scroll and explicit motion preferences",a
   await page.getByLabel("Motion preference").selectOption("full");await expect(page.locator("html")).toHaveAttribute("data-motion","full");
   await page.getByLabel("Motion preference").selectOption("system");await page.emulateMedia({reducedMotion:"reduce"});await expect(page.locator("html")).toHaveAttribute("data-motion","reduced");
 });
-test("all four homepage demos change real visible results",async({page})=>{
+test("compact homepage demos change real visible results",async({page})=>{
   await page.goto("/");
   const drift=await ready(page,"driftdoctor");await drift.locator('[data-choice="stg_orders_archive"]').click();await expect(drift.locator(".decision")).toContainText("Escalate");await drift.locator('[data-choice="stg_orders_v2"]').click();await expect(drift.locator(".decision")).toContainText("matches");
   const stock=await ready(page,"stockpulse");await expect(stock.locator(".stock-change strong")).toHaveText("+12.89%");await stock.getByLabel("Financial metric").selectOption("net_income");await expect(stock.locator(".stock-change strong")).toHaveText("+20.00%");
-  const forecast=await ready(page,"sales-forecasting");await forecast.getByRole("button",{name:"MAE",exact:true}).click();await expect(forecast.locator(".model-winner")).toHaveText(/ETS/);
-  const games=await ready(page,"video-game-sales-dashboard");await games.getByLabel("Platform",{exact:true}).selectOption("NS");await expect(games.locator("[data-game-count]")).toHaveText("8 / 30");await games.getByRole("button",{name:/Reset filters/}).click();await expect(games.locator("[data-game-count]")).toHaveText("30 / 30");
 });
-test("chapter progress follows scrolling and storage denial leaves motion controls usable",async({page})=>{
+test("section navigation follows scrolling and storage denial leaves motion controls usable",async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(window,"localStorage",{get(){throw new Error("Storage denied");}}));
   await page.goto("/");await page.getByLabel("Motion preference").selectOption("full");
-  await page.locator("#work-stockpulse").scrollIntoViewIfNeeded();await expect(page.locator("[data-work-current]")).toHaveText("02");await expect(page.locator("[data-work-title]")).toHaveText("StockPulse");
-  if(page.viewportSize().width>=900&&page.viewportSize().height>=650)await expect(page.locator("[data-hero-story]")).toHaveAttribute("data-stage","3");
-  await page.locator("#work-driftdoctor").scrollIntoViewIfNeeded();await expect(page.locator("[data-work-current]")).toHaveText("01");
+  for(const id of ["experience","projects"]){
+    await page.locator(`#${id}`).evaluate(section=>section.scrollIntoView({behavior:"instant"}));
+    await expect(page.locator(`.desktop-nav a[href="/#${id}"]`)).toHaveAttribute("aria-current","location");
+  }
   await page.getByLabel("Motion preference").selectOption("reduced");await expect(page.locator("html")).toHaveAttribute("data-motion","reduced");
 });
 test("DriftDoctor stages preserve recorded evidence and distinguish an escalation",async({page})=>{
@@ -58,7 +57,14 @@ test("expanded interactive controls pass accessibility after changing state",asy
   test.setTimeout(60000);
   for(const slug of ["driftdoctor","stockpulse","sales-forecasting","video-game-sales-dashboard"]){await page.goto(`/projects/${slug}/#demo`);const root=await ready(page,slug);await root.locator(".demo-source>summary").click();const scan=await new AxeBuilder({page}).include("#demo").withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();expect(scan.violations).toEqual([]);}
 });
-test("small-screen hero reaches selected work promptly and static figures recompose",async({page},testInfo)=>{
-  test.skip(testInfo.project.name!=="desktop","One dedicated layout measurement");await page.setViewportSize({width:390,height:844});await page.goto("/");expect(await page.locator("#projects").evaluate(el=>el.getBoundingClientRect().top+scrollY)).toBeLessThanOrEqual(844*1.5);await expect(page.locator(".motion-control>span")).toBeVisible();for(const link of await page.getByRole("link",{name:"Aarya Mody — Home",exact:true}).all()){const box=await link.boundingBox();expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);}
+test("desktop and small-screen opening frames reach the first project and static figures recompose",async({page},testInfo)=>{
+  test.skip(testInfo.project.name!=="desktop","One dedicated layout measurement");
+  for(const width of [390,1440]){
+    await page.setViewportSize({width,height:844});await page.goto("/");
+    await page.evaluate(()=>document.fonts.ready);
+    expect(await page.locator("#work-prooflane h3").evaluate(el=>el.getBoundingClientRect().bottom+scrollY)).toBeLessThanOrEqual(844);
+    if(width===390)for(const link of await page.getByRole("link",{name:"Aarya Mody — Home",exact:true}).all()){const box=await link.boundingBox();expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);}
+  }
+  await page.setViewportSize({width:390,height:844});
   await page.goto("/projects/sales-forecasting/");await expect(page.locator(".mobile-workflow")).toBeVisible();await expect(page.locator(".case-graphic>img")).toBeHidden();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
