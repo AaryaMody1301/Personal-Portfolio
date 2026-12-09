@@ -49,7 +49,7 @@ Newsreader and Inter are self-hosted. [Exact font sources](../assets/licenses/Fo
 
 The uppercase AM geometry is original. `src/brand.mjs` and checked-in `src/brand-type.json` are the canonical identity inputs. Wordmark/social text outlines derive from bundled fonts using FontTools 4.67.0 with Brotli support; the one-time script records font hashes and axis settings. Newsreader uses weight 450/optical size 36; Inter uses weight 500. Wordmark spacing is optically adjusted. `scripts/outline-brand-type.py` reproduces the outline export; normal builds need no Python.
 
-Node/Sharp generates the horizontal/compact/reversed SVGs, PNG/ICO favicons, Apple touch icon, and a social preview for each public page from those paths. These exports do not depend on installed system fonts. Lucide imports remain narrow. GSAP 3.15.0/ScrollTrigger drives coordinated motion. Preserve the supplied GSAP copyright and standard-license notices verbatim in the combined notices and linked bundle notice.
+Node/Sharp generates the horizontal/compact/reversed SVGs, PNG/ICO favicons, Apple touch icon, and a social preview for each public page from those paths. These exports do not depend on installed system fonts. Lucide imports remain narrow. Native browser animation handles user-triggered pipeline transitions and result feedback. Generated notices accompany the redistributed fonts and icons.
 
 Research included Motion/Lens Bloom, Landdding, Siteinspire, 60fps, Recent, Footer Design, Rauno Freiberg and the user's other supplied resources. No paid assets or templates were copied. Godly redirected to Recent; On.design required authentication. Reference-to-feature mapping is in the [redesign plan](portfolio-improvement-plan.md).
 

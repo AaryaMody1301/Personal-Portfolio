@@ -49,7 +49,7 @@ Target-aware tools accept `PORTFOLIO_BASE_URL` (default http://127.0.0.1:4173/) 
 
 ## Sources and identity
 
-Newsreader and Inter are self-hosted WOFF2 files. The original uppercase AM geometry, outlined Aarya Mody wordmark, horizontal/reversed lockups, SVG/PNG/ICO favicons and Apple touch icon share a canonical identity source. Lucide is imported narrowly; GSAP/ScrollTrigger coordinates motion. Runtime assets require no CDN.
+Newsreader and Inter are self-hosted WOFF2 files. The original uppercase AM geometry, outlined Aarya Mody wordmark, horizontal/reversed lockups, SVG/PNG/ICO favicons and Apple touch icon share a canonical identity source. Lucide is imported narrowly. Pipeline transitions use the browser animation API after interaction, and motion follows the selected preference. Fonts and runtime assets are self-hosted.
 
 The demonstrations use pinned public project evidence and clearly labelled fixtures. They are portfolio implementations of selected flows. Source-derived diagrams and recorded execution outcomes are identified separately from actual browser captures. Frozen fixture checksums, source revisions, optional one-time exporters and data limitations are documented in [content sources](docs/content-sources.md). Normal builds require Node only.
 

@@ -1,91 +1,90 @@
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { heroStages, heroPositions } from "./hero.mjs";
-gsap.registerPlugin(ScrollTrigger);
 
 export function initializeMotion() {
-  const preference=document.querySelector(".motion-control select"),system=matchMedia("(prefers-reduced-motion: reduce)"),story=document.querySelector("[data-hero-story]");
-  let choice="system",context,stage=0,heldAt=null,entered=false;
-  try { const saved=localStorage.getItem("portfolio-motion");if(["system","full","reduced"].includes(saved))choice=saved; } catch {}
-  const reduced=()=>choice==="reduced"||(choice==="system"&&system.matches);
-  function setStage(index,animate=true) {
-    stage=index;if(!story)return;
-    story.dataset.stage=String(index);
-    story.querySelector(".pipeline-count").textContent=`0${index+1} / 04`;
-    story.querySelector(".pipeline-label").textContent=heroStages[index][1];
-    story.querySelector(".pipeline-detail").textContent=heroStages[index][2];
-    story.querySelector("#pipeline-description").textContent=`${heroStages[index][0]}. ${heroStages[index][2]} Conceptual synthetic illustration.`;
-    for(const button of story.querySelectorAll("[data-hero-stage]"))button.setAttribute("aria-pressed",String(Number(button.dataset.heroStage)===index));
-    const duration=animate && !reduced() ? .42 : 0,positions=heroPositions(index);
-    story.querySelectorAll("[data-record]").forEach((node,i)=>{
-      gsap.to(node,{...positions[i],duration,ease:"power2.inOut",overwrite:true});
-      gsap.to(node.querySelector("rect"),{fill:index===3?"#244B3B":"#F7F5EF",stroke:index===1?"#244B3B":"#BFCBBB",duration,overwrite:true});
-    });
-    gsap.to(story.querySelectorAll("[data-record] text"),{opacity:index===3?0:1,duration,overwrite:true});
-    gsap.to(story.querySelectorAll(".record-check"),{opacity:index===1?1:0,duration,overwrite:true});
-    gsap.to(story.querySelector(".pipeline-model-guide"),{opacity:index===2?1:0,duration,overwrite:true});
-    gsap.to(story.querySelector(".pipeline-axis"),{opacity:index===3?1:0,duration,overwrite:true});
+  const preference = document.querySelector(".motion-control select");
+  const system = matchMedia("(prefers-reduced-motion: reduce)");
+  const story = document.querySelector("[data-hero-story]");
+  let choice = "system";
+  let stage = 0;
+
+  try {
+    const saved = localStorage.getItem("portfolio-motion");
+    if (["system", "full", "reduced"].includes(saved)) choice = saved;
+  } catch {}
+
+  function reduced() {
+    return choice === "reduced" || (choice === "system" && system.matches);
   }
-  if(story) {
-    story.querySelector(".pipeline-stage-buttons").hidden=false;
-    story.addEventListener("click",event=>{const button=event.target.closest("[data-hero-stage]");if(button){heldAt=scrollY;setStage(Number(button.dataset.heroStage));}});
-  }
+
   function configure() {
-    context?.revert();document.documentElement.dataset.motion=reduced()?"reduced":"full";
-    document.documentElement.dataset.motionReady="false";
-    preference.value=choice;
-    if(reduced()) {
-      if(story)gsap.killTweensOf(story.querySelectorAll("*"));
-      const targets=document.querySelectorAll(".bar-fill,.portrait picture,.demo-big-number,.drift-panel,.demo-empty,.chapter-title,.chapter-headline,.work-counter,details[open]>:not(summary)");
-      gsap.killTweensOf(targets);gsap.set(targets,{clearProps:"transform,opacity"});
-      const archive=document.querySelector(".archive-list");if(archive)gsap.set(archive,{clearProps:"height,overflow"});
-      setStage(stage,false);document.documentElement.dataset.motionReady="true";return;
+    document.documentElement.dataset.motion = reduced() ? "reduced" : "full";
+    document.documentElement.dataset.motionReady = "true";
+    preference.value = choice;
+    if (reduced()) {
+      for (const animation of document.getAnimations()) animation.cancel();
     }
-    context=gsap.context(()=>{
-      const hero=document.querySelector(".hero-copy");
-      if(!entered&&hero) {gsap.from(hero.children,{y:14,duration:.55,stagger:.045,ease:"power2.out",clearProps:"transform",onComplete:()=>{document.documentElement.dataset.motionReady="true";}});entered=true;}
-      else document.documentElement.dataset.motionReady="true";
-      const desktop=gsap.matchMedia();
-      desktop.add("(min-width: 900px) and (min-height: 650px)",()=>{
-        if(story)ScrollTrigger.create({trigger:story,start:"top 80%",end:"bottom 30%",onUpdate:self=>{
-          if(heldAt!==null) {if(Math.abs(scrollY-heldAt)<5)return;heldAt=null;}
-          const next=Math.min(3,Math.floor(self.progress*4));if(next!==stage)setStage(next);
-        }});
-      });
-      const line=document.querySelector(".experience-line");
-      if(line)gsap.fromTo(line,{scaleY:.08},{scaleY:1,transformOrigin:"top",ease:"none",scrollTrigger:{trigger:"#experience",start:"top 80%",end:"bottom 75%",scrub:.4}});
-      return ()=>desktop.revert();
+  }
+
+  function transform(position) {
+    return `translate(${position.x}px, ${position.y}px) rotate(${position.rotation}deg) scale(${position.scaleX}, ${position.scaleY})`;
+  }
+
+  function setStage(index) {
+    const previous = heroPositions(stage);
+    const positions = heroPositions(index);
+    stage = index;
+    story.dataset.stage = String(index);
+    story.querySelector(".pipeline-count").textContent = `0${index + 1} / 04`;
+    story.querySelector(".pipeline-label").textContent = heroStages[index][1];
+    story.querySelector(".pipeline-detail").textContent = heroStages[index][2];
+    story.querySelector("#pipeline-description").textContent = `${heroStages[index][0]}. ${heroStages[index][2]} Conceptual synthetic illustration.`;
+    for (const button of story.querySelectorAll("[data-hero-stage]")) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.heroStage) === index));
+    }
+    story.querySelectorAll("[data-record]").forEach((node, i) => {
+      for (const animation of node.getAnimations()) animation.cancel();
+      node.style.transformOrigin = "0 0";
+      node.style.transformBox = "view-box";
+      node.style.transform = transform(positions[i]);
+      if (!reduced()) {
+        node.animate(
+          [{ transform: transform(previous[i]) }, { transform: transform(positions[i]) }],
+          { duration: 320, easing: "ease-in-out" },
+        );
+      }
+      const rectangle = node.querySelector("rect");
+      rectangle.setAttribute("fill", index === 3 ? "#244B3B" : "#F7F5EF");
+      rectangle.setAttribute("stroke", index === 1 ? "#244B3B" : "#BFCBBB");
+      node.querySelector("text").style.opacity = index === 3 ? "0" : "1";
+      node.querySelector(".record-check").style.opacity = index === 1 ? "1" : "0";
     });
-    setStage(stage,false);ScrollTrigger.refresh();
+    story.querySelector(".pipeline-model-guide").style.opacity = index === 2 ? "1" : "0";
+    story.querySelector(".pipeline-axis").style.opacity = index === 3 ? "1" : "0";
   }
-  preference.closest("label").hidden=false;
-  preference.addEventListener("change",()=>{choice=preference.value;try{localStorage.setItem("portfolio-motion",choice);}catch{}configure();});
-  system.addEventListener("change",()=>{if(choice==="system")configure();});
+
+  if (story) {
+    story.querySelector(".pipeline-stage-buttons").hidden = false;
+    story.addEventListener("click", event => {
+      const button = event.target.closest("[data-hero-stage]");
+      if (button) setStage(Number(button.dataset.heroStage));
+    });
+  }
+
+  preference.closest("label").hidden = false;
+  preference.addEventListener("change", () => {
+    choice = preference.value;
+    try { localStorage.setItem("portfolio-motion", choice); } catch {}
+    configure();
+  });
+  system.addEventListener("change", () => {
+    if (choice === "system") configure();
+  });
   configure();
-  document.addEventListener("demo:change",event=>{
-    if(reduced()||document.hidden)return;
-    const root=event.target;
-    gsap.from(root.querySelectorAll('.bar-fill[data-axis="x"]'),{scaleX:.7,transformOrigin:"left",duration:.3,ease:"power2.out",overwrite:true});
-    gsap.from(root.querySelectorAll('.bar-fill[data-axis="y"]'),{scaleY:.7,transformOrigin:"bottom",duration:.3,ease:"power2.out",overwrite:true});
-    const panels=root.querySelectorAll(".demo-big-number,.drift-panel,.demo-empty");
-    if(panels.length)gsap.from(panels,{y:4,duration:.22,clearProps:"transform"});
-  });
-  for(const details of document.querySelectorAll("details"))details.addEventListener("toggle",()=>{
-    if(details.open&&!reduced()&&!document.hidden) {
-      const content=[...details.children].filter(node=>node.tagName!=="SUMMARY");
-      let destination;try{destination=document.getElementById(decodeURIComponent(location.hash.slice(1)));}catch{}
-      if(details.id==="archive"&&!details.contains(destination))gsap.fromTo(details.querySelector(".archive-list"),{height:0,overflow:"hidden"},{height:"auto",duration:.3,ease:"power2.out",overwrite:true,clearProps:"height,overflow",onComplete:()=>ScrollTrigger.refresh()});
-      else if(content.length)gsap.from(content,{y:5,duration:.22,clearProps:"transform"});
+
+  document.addEventListener("demo:change", event => {
+    if (reduced() || document.hidden) return;
+    for (const panel of event.target.querySelectorAll(".demo-big-number,.drift-panel,.demo-empty")) {
+      panel.animate([{ opacity: 0.65 }, { opacity: 1 }], { duration: 180 });
     }
-    ScrollTrigger.refresh();
-  });
-  const portrait=document.querySelector(".portrait"),fine=matchMedia("(pointer: fine)");
-  if(portrait) {
-    portrait.addEventListener("pointermove",event=>{if(reduced()||!fine.matches)return;const box=portrait.getBoundingClientRect(),x=(event.clientX-box.left)/box.width-.5,y=(event.clientY-box.top)/box.height-.5;gsap.to(portrait.querySelector("picture"),{x:x*8,y:y*8,rotationY:x*2,rotationX:-y*2,duration:.3,overwrite:true});});
-    portrait.addEventListener("pointerleave",()=>gsap.to(portrait.querySelector("picture"),{x:0,y:0,rotationX:0,rotationY:0,duration:reduced()?0:.3}));
-  }
-  document.addEventListener("visibilitychange",()=>{
-    if(document.hidden) {gsap.globalTimeline.pause();gsap.ticker.sleep();}
-    else {gsap.ticker.wake();gsap.globalTimeline.resume();ScrollTrigger.refresh();}
   });
 }

@@ -3,33 +3,33 @@
   "pages": [
     {
       "path": "index.html",
-      "hash": "3d8ac8060aba42fdea330d9dccfe486737af059c702b3b5fc048f0d49cc901af",
-      "bytes": 48216
+      "hash": "2ce13df800cc510490840735281f9b997eb441d183276800dc6244ecb3d2d24b",
+      "bytes": 48208
     },
     {
       "path": "projects/prooflane/index.html",
-      "hash": "20889edd72f323a14c44d096460e3fe260cf04aca737bcdbd69eded09bf30d3e",
-      "bytes": 18711
+      "hash": "01aeb361b70b3037f91c066f41ca2d13cc50c72c861162093c517ffd449fc54b",
+      "bytes": 18703
     },
     {
       "path": "projects/driftdoctor/index.html",
-      "hash": "b718d70c53cc9a580297332fd22eb781b49d3663c4a23fa59d46605affd85dbc",
-      "bytes": 20297
+      "hash": "aad549d8952649a856dd32e8c64db9a7b054c6f6bac0ced02be1ee72a308605c",
+      "bytes": 20289
     },
     {
       "path": "projects/stockpulse/index.html",
-      "hash": "6f8502f50e5a865e2962406853cea3f1abb72c2a5f38faffdbe0e9972f6508c0",
-      "bytes": 23528
+      "hash": "0e6c5fcc3481b3b893d9d71980de0af52ca0d4482c1fb5cef261415d884f15dc",
+      "bytes": 23520
     },
     {
       "path": "projects/sales-forecasting/index.html",
-      "hash": "95348e9fea250bf7a194acc7f65406ee04f8c1a8ae0e3d1c1fb28b0a22bc6b9b",
-      "bytes": 28091
+      "hash": "b894211a83751ae09ba937fea930808b94531483fabed5662519cd254ec82784",
+      "bytes": 28083
     },
     {
       "path": "projects/video-game-sales-dashboard/index.html",
-      "hash": "d16098ff41aab18002787869fb1941bdeebc4d92fa91a0249d1d2398b1240c00",
-      "bytes": 36283
+      "hash": "406d4ad18fa99390e3dd5e9f5700aa5735ebbc3d17169ff685747256b43c90c5",
+      "bytes": 36275
     }
   ],
   "assets": [
@@ -203,9 +203,9 @@
     },
     {
       "source": "assets/licenses/THIRD-PARTY-NOTICES.txt",
-      "path": "assets/licenses/THIRD-PARTY-NOTICES.5ceb7362e85e.txt",
-      "hash": "5ceb7362e85e76ac9c8e6e564cc8da0b118d52eb1b7fe3cfc04f22a25b07321c",
-      "bytes": 13325
+      "path": "assets/licenses/THIRD-PARTY-NOTICES.0cedf2ac1e90.txt",
+      "hash": "0cedf2ac1e90f037036db5e2f922ba22f5133aadf09d80273555a96900d6730b",
+      "bytes": 12308
     },
     {
       "source": "assets/licenses/Inter-OFL.txt",
@@ -233,9 +233,9 @@
     },
     {
       "source": "assets/js/app.js",
-      "path": "assets/js/app.d5952f93ee9e.js",
-      "hash": "d5952f93ee9ea64819bb10baba3b5625c45415d3273f6ef4c07dc702d01a3a9d",
-      "bytes": 138381
+      "path": "assets/js/app.91cce98dd2e8.js",
+      "hash": "91cce98dd2e850ae0ffe3401f0d2ec410cf13f68d9bf894dc4ec11541e0c290d",
+      "bytes": 21542
     }
   ]
 }
