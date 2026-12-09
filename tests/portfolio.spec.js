@@ -100,6 +100,8 @@ test("mobile menu, Escape, skip link, resume bytes and missing routes",async({pa
 });
 test("responsive pages, landscape and 200 percent reflow layout",async({page},testInfo)=>{
  test.skip(testInfo.project.name!=="desktop","Covered once at all target widths");
+ // This sweep performs several dozen cold navigations across six routes.
+ test.setTimeout(90000);
  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:844});for(const route of routes){await page.goto(route);await stable(page);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${route} at ${width}`).toBeTruthy();}}
  await page.setViewportSize({width:667,height:320});for(const route of routes){await page.goto(route);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();}
  await page.setViewportSize({width:1440,height:450});await page.goto("/");expect(await page.locator(".chapter-media").first().evaluate(node=>getComputedStyle(node).position)).toBe("static");
