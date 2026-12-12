@@ -1,70 +1,222 @@
-const {test,expect}=require("@playwright/test");
-const AxeBuilder=require("@axe-core/playwright").default;
-const {readFile}=require("node:fs/promises");
+const { test, expect } = require("@playwright/test");
+const AxeBuilder = require("@axe-core/playwright").default;
+const { readFile } = require("node:fs/promises");
 
-async function ready(page,slug){const root=page.locator(`[data-demo="${slug}"]`);await root.scrollIntoViewIfNeeded();await expect(root).toHaveAttribute("data-ready","true");return root;}
-test("hero stages respond to keyboard, scroll and explicit motion preferences",async({page})=>{
-  await page.goto("/");const stage=page.locator("[data-hero-story]");
-  await page.getByLabel("Motion preference").selectOption("reduced");await expect(page.locator("html")).toHaveAttribute("data-motion","reduced");
-  for(let i=0;i<4;i++){const button=page.locator(`[data-hero-stage="${i}"]`);await button.focus();await button.press("Enter");await expect(stage).toHaveAttribute("data-stage",String(i));await expect(button).toHaveAttribute("aria-pressed","true");}
-  await page.reload();await expect(page.getByLabel("Motion preference")).toHaveValue("reduced");
-  await page.getByLabel("Motion preference").selectOption("full");await expect(page.locator("html")).toHaveAttribute("data-motion","full");
-  await page.getByLabel("Motion preference").selectOption("system");await page.emulateMedia({reducedMotion:"reduce"});await expect(page.locator("html")).toHaveAttribute("data-motion","reduced");
-});
-test("compact homepage demos change real visible results",async({page})=>{
+async function ready(page, slug) {
+  const root = page.locator(`[data-demo="${slug}"]`);
+  await root.scrollIntoViewIfNeeded();
+  await expect(root).toHaveAttribute("data-ready", "true");
+  return root;
+}
+test("order comparison responds to keyboard and explicit motion preferences", async ({
+  page,
+}) => {
   await page.goto("/");
-  const drift=await ready(page,"driftdoctor");await drift.locator('[data-choice="stg_orders_archive"]').click();await expect(drift.locator(".decision")).toContainText("Escalate");await drift.locator('[data-choice="stg_orders_v2"]').click();await expect(drift.locator(".decision")).toContainText("matches");
-  const stock=await ready(page,"stockpulse");await expect(stock.locator(".stock-change strong")).toHaveText("+12.89%");await stock.getByLabel("Financial metric").selectOption("net_income");await expect(stock.locator(".stock-change strong")).toHaveText("+20.00%");
-});
-test("section navigation follows scrolling and storage denial leaves motion controls usable",async({page})=>{
-  await page.addInitScript(()=>Object.defineProperty(window,"localStorage",{get(){throw new Error("Storage denied");}}));
-  await page.goto("/");await page.getByLabel("Motion preference").selectOption("full");
-  for(const id of ["experience","projects"]){
-    await page.locator(`#${id}`).evaluate(section=>section.scrollIntoView({behavior:"instant"}));
-    await expect(page.locator(`.desktop-nav a[href="/#${id}"]`)).toHaveAttribute("aria-current","location");
+  const stage = page.locator(".trace");
+  await page.getByLabel("Motion preference").selectOption("reduced");
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
+  for (const tab of ["total", "ids"]) {
+    const button = stage.locator(`[data-tab="${tab}"]`);
+    await button.focus();
+    await button.press("Enter");
+    await expect(stage).toHaveAttribute("data-check", tab);
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(stage.locator(".message")).toHaveAttribute("aria-live", "polite");
+    await expect(stage.locator(".matching")).toBeVisible({visible: tab === "total"});
+    await expect(stage.locator(".mismatch")).toBeVisible({visible: tab === "ids"});
   }
-  await page.getByLabel("Motion preference").selectOption("reduced");await expect(page.locator("html")).toHaveAttribute("data-motion","reduced");
+  await page.reload();
+  await expect(page.getByLabel("Motion preference")).toHaveValue("reduced");
+  await page.getByLabel("Motion preference").selectOption("full");
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "full");
+  await page.getByLabel("Motion preference").selectOption("system");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
 });
-test("DriftDoctor stages preserve recorded evidence and distinguish an escalation",async({page})=>{
-  await page.goto("/projects/driftdoctor/#demo");const root=await ready(page,"driftdoctor");
-  await root.locator('[data-step="3"]').click();await expect(root.locator(".demo-results")).toContainText("7 / 7");await expect(root.locator(".demo-results")).toContainText("does not rerun dbt");
-  await root.locator('[data-choice="stg_orders_archive"]').click();await expect(root.locator(".demo-results")).toContainText("No validation is run here");
-  await root.locator('[data-step="4"]').click();await expect(root.locator(".demo-results")).toContainText("unresolved dependency");
+test("appearance persists through case navigation and expanded archive is accessible in dark mode", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Switch to dark appearance" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+  await page.locator("#archive>summary").click();
+  const scan = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(scan.violations).toEqual([]);
+  await page.locator('#archive a[href="/projects/sales-forecasting/"]').click();
+  await expect(page.locator("h1")).toHaveText("Vehicle Price Forecasting");
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+  await page
+    .getByRole("button", { name: "Switch to light appearance" })
+    .click();
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Switch to dark appearance" }),
+  ).toBeVisible();
 });
-test("StockPulse period selection follows deterministic fictional provenance",async({page})=>{
-  await page.goto("/projects/stockpulse/#demo");const root=await ready(page,"stockpulse");
-  await expect(root.locator(".demo-source-badge")).toHaveText("Fictional data");await expect(root.locator(".stock-change strong")).toHaveText("+12.89%");
-  await root.getByLabel("Reporting period").selectOption("0");await expect(root.locator(".stock-change strong")).toHaveText("Comparison unavailable");
-  await root.getByLabel("Reporting period").selectOption("2");await root.getByLabel("Financial metric").selectOption("capex");await expect(root.locator(".stock-change strong")).toHaveText("+19.35%");await expect(root.locator(".evidence-trace")).toContainText("DemoCapitalExpenditure");await expect(root.locator(".evidence-trace")).toContainText("DEMO-2026-Q2");
-  await root.locator('[data-period="1"]').focus();await root.locator('[data-period="1"]').press("Enter");await expect(root.locator('[data-period="1"]')).toBeFocused();
+test("section navigation follows scrolling and storage denial leaves motion controls usable", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new Error("Storage denied");
+      },
+    }),
+  );
+  await page.goto("/");
+  await page.getByLabel("Motion preference").selectOption("full");
+  await page.locator(".theme").click();
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+  for (const id of ["experience", "projects"]) {
+    await page
+      .locator(`#${id}`)
+      .evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+    await expect(
+      page.locator(`.desktop-nav a[href="/#${id}"]`),
+    ).toHaveAttribute("aria-current", "location");
+  }
+  await page.getByLabel("Motion preference").selectOption("reduced");
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
 });
-test("forecasting score, fold and observation controls retain truthful target and baseline",async({page})=>{
-  await page.goto("/projects/sales-forecasting/#demo");const root=await ready(page,"sales-forecasting");
-  await root.getByRole("button",{name:"MAE",exact:true}).click();await expect(root.locator(".model-winner")).toContainText("ETS");
-  await root.getByLabel("Chronological fold").selectOption("1");await expect(root.locator(".fold-panel")).toContainText("28 train / 4 holdout");await expect(root.locator(".fold-panel")).toContainText("$13,800.00");
-  await root.getByLabel("Inspect observed week").selectOption("31");await expect(root.locator(".week-reading")).toHaveText("2015-07-26$9,100.00");
+test("DriftDoctor stages preserve recorded evidence and distinguish an escalation", async ({
+  page,
+}) => {
+  await page.goto("/projects/driftdoctor/#demo");
+  const root = await ready(page, "driftdoctor");
+  await root.locator('[data-choice="stg_orders_archive"]').click();
+  await expect(root.locator(".decision")).toContainText("Escalate");
+  await root.locator('[data-choice="stg_orders_v2"]').click();
+  await expect(root.locator(".decision")).toContainText("matches");
+  await root.locator('[data-step="3"]').click();
+  await expect(root.locator(".demo-results")).toContainText("7 / 7");
+  await expect(root.locator(".demo-results")).toContainText(
+    "does not rerun dbt",
+  );
+  await root.locator('[data-choice="stg_orders_archive"]').click();
+  await expect(root.locator(".demo-results")).toContainText(
+    "No validation is run here",
+  );
+  await root.locator('[data-step="4"]').click();
+  await expect(root.locator(".demo-results")).toContainText(
+    "unresolved dependency",
+  );
 });
-test("dashboard filters, comparisons, empty state and CSV export share the same data",async({page})=>{
-  await page.goto("/projects/video-game-sales-dashboard/#demo");const root=await ready(page,"video-game-sales-dashboard");
-  await root.getByLabel("Platform",{exact:true}).selectOption("NS");await expect(root.locator("[data-game-count]")).toHaveText("8 / 30");
-  const downloadPromise=page.waitForEvent("download");await root.getByRole("button",{name:/Export filtered CSV/}).click();const download=await downloadPromise,csv=await readFile(await download.path(),"utf8");expect(csv.trimEnd().split("\r\n")).toHaveLength(9);expect(download.suggestedFilename()).toBe("video-game-sales-filtered.csv");
-  await root.getByLabel("Genre",{exact:true}).selectOption("Adventure");
-  await root.getByLabel("Release year",{exact:true}).selectOption("2000");await expect(root.locator(".demo-empty")).toBeVisible();
-  await root.getByRole("button",{name:/Reset filters/}).click();await expect(root.locator("[data-game-count]")).toHaveText("30 / 30");
-  await root.getByLabel("Compare platform A").selectOption("NS");await expect(root.locator(".platform-comparison")).toContainText("8 sample games");
+test("StockPulse period selection follows deterministic fictional provenance", async ({
+  page,
+}) => {
+  await page.goto("/projects/stockpulse/#demo");
+  const root = await ready(page, "stockpulse");
+  await expect(root.locator(".demo-source-badge")).toHaveText("Fictional data");
+  await expect(root.locator(".stock-change strong")).toHaveText("+12.89%");
+  await expect(root.locator(".comparison-equation")).toHaveText("($28.90B − $25.60B) ÷ $25.60B ≈ +12.89%");
+  await root.getByLabel("Reporting period").selectOption("0");
+  await expect(root.locator(".comparison-equation")).toHaveCount(0);
+  await expect(root.locator(".stock-change strong")).toHaveText(
+    "Comparison unavailable",
+  );
+  await root.getByLabel("Reporting period").selectOption("2");
+  await root.getByLabel("Financial metric").selectOption("capex");
+  await expect(root.locator(".stock-change strong")).toHaveText("+19.35%");
+  await expect(root.locator(".evidence-trace")).toContainText(
+    "DemoCapitalExpenditure",
+  );
+  await expect(root.locator(".evidence-trace")).toContainText("DEMO-2026-Q2");
+  await root.locator('[data-period="1"]').focus();
+  await root.locator('[data-period="1"]').press("Enter");
+  await expect(root.locator('[data-period="1"]')).toBeFocused();
 });
-test("expanded interactive controls pass accessibility after changing state",async({page})=>{
+test("forecasting score, fold and observation controls retain truthful target and baseline", async ({
+  page,
+}) => {
+  await page.goto("/projects/sales-forecasting/#demo");
+  const root = await ready(page, "sales-forecasting");
+  await root.getByRole("button", { name: "MAE", exact: true }).click();
+  await expect(root.locator(".model-winner")).toContainText("ETS");
+  await root.getByLabel("Chronological fold").selectOption("1");
+  await expect(root.locator(".fold-panel")).toContainText(
+    "28 train / 4 holdout",
+  );
+  await expect(root.locator(".fold-panel")).toContainText("$13,800.00");
+  await root.getByLabel("Inspect observed week").selectOption("31");
+  await expect(root.locator(".week-reading")).toHaveText("2015-07-26$9,100.00");
+});
+test("dashboard filters, comparisons, empty state and CSV export share the same data", async ({
+  page,
+}) => {
+  await page.goto("/projects/video-game-sales-dashboard/#demo");
+  const root = await ready(page, "video-game-sales-dashboard");
+  await root.getByLabel("Platform", { exact: true }).selectOption("NS");
+  await expect(root.locator("[data-game-count]")).toHaveText("8 / 30");
+  const downloadPromise = page.waitForEvent("download");
+  await root.getByRole("button", { name: /Export filtered CSV/ }).click();
+  const download = await downloadPromise,
+    csv = await readFile(await download.path(), "utf8");
+  expect(csv.trimEnd().split("\r\n")).toHaveLength(9);
+  expect(download.suggestedFilename()).toBe("video-game-sales-filtered.csv");
+  await root.getByLabel("Genre", { exact: true }).selectOption("Adventure");
+  await root.getByLabel("Release year", { exact: true }).selectOption("2000");
+  await expect(root.locator(".demo-empty")).toBeVisible();
+  await root.getByRole("button", { name: /Reset filters/ }).click();
+  await expect(root.locator("[data-game-count]")).toHaveText("30 / 30");
+  await root.getByLabel("Compare platform A").selectOption("NS");
+  await expect(root.locator(".platform-comparison")).toContainText(
+    "8 sample games",
+  );
+});
+test("expanded interactive controls pass accessibility after changing state", async ({
+  page,
+}) => {
   test.setTimeout(60000);
-  for(const slug of ["driftdoctor","stockpulse","sales-forecasting","video-game-sales-dashboard"]){await page.goto(`/projects/${slug}/#demo`);const root=await ready(page,slug);await root.locator(".demo-source>summary").click();const scan=await new AxeBuilder({page}).include("#demo").withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();expect(scan.violations).toEqual([]);}
-});
-test("desktop and small-screen opening frames reach the first project and static figures recompose",async({page},testInfo)=>{
-  test.skip(testInfo.project.name!=="desktop","One dedicated layout measurement");
-  for(const width of [390,1440]){
-    await page.setViewportSize({width,height:844});await page.goto("/");
-    await page.evaluate(()=>document.fonts.ready);
-    expect(await page.locator("#work-prooflane h3").evaluate(el=>el.getBoundingClientRect().bottom+scrollY)).toBeLessThanOrEqual(844);
-    if(width===390)for(const link of await page.getByRole("link",{name:"Aarya Mody — Home",exact:true}).all()){const box=await link.boundingBox();expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);}
+  for (const slug of [
+    "driftdoctor",
+    "stockpulse",
+    "sales-forecasting",
+    "video-game-sales-dashboard",
+  ]) {
+    await page.goto(`/projects/${slug}/#demo`);
+    const root = await ready(page, slug);
+    await root.locator(".demo-source>summary").click();
+    const scan = await new AxeBuilder({ page })
+      .include("#demo")
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(scan.violations).toEqual([]);
   }
-  await page.setViewportSize({width:390,height:844});
-  await page.goto("/projects/sales-forecasting/");await expect(page.locator(".mobile-workflow")).toBeVisible();await expect(page.locator(".case-graphic>img")).toBeHidden();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
+test("desktop and small-screen opening frames show the first data comparison", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "desktop",
+    "One dedicated layout measurement",
+  );
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await page
+        .locator(".trace .toggle")
+        .evaluate((el) => el.getBoundingClientRect().bottom + scrollY),
+    ).toBeLessThanOrEqual(844);
+    if (width === 390)
+      for (const link of await page
+        .getByRole("link", { name: "Aarya Mody — Home", exact: true })
+        .all()) {
+        const box = await link.boundingBox();
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+      }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/projects/sales-forecasting/");
+  await expect(page.locator(".steps")).toBeVisible();
+  await expect(page.locator(".case-intro img")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
 });

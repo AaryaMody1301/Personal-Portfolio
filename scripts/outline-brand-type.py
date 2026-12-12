@@ -15,14 +15,14 @@ from fontTools.pens.boundsPen import BoundsPen
 
 ROOT = Path(__file__).resolve().parents[1]
 fonts, sources = {}, {}
-for name, filename, weight in [("serif", "newsreader-latin-variable.woff2", 450), ("sans", "inter-latin-variable.woff2", 500)]:
+for name, filename, weight in [("display", "dm-sans.woff2", 680), ("mono", "ibm-plex-mono.woff2", 500)]:
     path = ROOT / "assets/fonts" / filename
     font = TTFont(path)
-    axes = {axis.axisTag: {"wght": weight, "opsz": 36}.get(axis.axisTag, axis.defaultValue) for axis in font["fvar"].axes}
-    fonts[name] = instantiateVariableFont(font, axes, inplace=False)
+    axes = {axis.axisTag: {"wght": weight, "opsz": 36}.get(axis.axisTag, axis.defaultValue) for axis in font["fvar"].axes} if "fvar" in font else {}
+    fonts[name] = instantiateVariableFont(font, axes, inplace=False) if axes else font
     sources[name] = {"file": filename, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "axes": axes}
 
-def outline(text, style="serif", wordmark=False):
+def outline(text, style="display", wordmark=False):
     font = fonts[style]
     glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
     pen, bounds = SVGPathPen(glyphs), BoundsPen(glyphs)
@@ -45,16 +45,16 @@ for key, text in {
     "prooflane": "Prooflane",
     "driftdoctor": "DriftDoctor",
     "stockpulse": "StockPulse",
-    "forecast-line-1": "Time-series forecasting",
-    "forecast-line-2": "benchmark",
+    "forecast-line-1": "Vehicle Price",
+    "forecast-line-2": "Forecasting",
     "games-line-1": "Video Game Sales",
     "games-line-2": "Dashboard",
-    "tagline-1": "I build data pipelines",
-    "tagline-2": "you can verify.",
+    "tagline-1": "Aarya",
+    "tagline-2": "Mody",
 }.items():
     items[key] = outline(text)
-for key, text in {"positioning": "DATA ANALYTICS & ENGINEERING", "selected": "AARYA MODY / SELECTED WORK", "domain": "aaryamody.app", "evidence": "EVIDENCE. APPROACH. LIMITATIONS."}.items():
-    items[key] = outline(text, "sans")
+for key, text in {"positioning": "DATA ANALYTICS & ENGINEERING", "selected": "AARYA MODY / SELECTED WORK", "domain": "aaryamody.app"}.items():
+    items[key] = outline(text, "mono")
 result = {"sources": sources, "outlines": items}
 (ROOT / "src/brand-type.json").write_bytes((json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"))
 print(f"Outlined wordmark and {len(items) - 1} social-image labels from bundled fonts.")

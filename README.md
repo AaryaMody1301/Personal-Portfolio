@@ -1,6 +1,6 @@
 # Aarya Mody — Data Analytics & Engineering
 
-An ivory-and-forest portfolio for data engineering and analytics hiring managers. The homepage brings a concrete Prooflane validation example into view early, followed by selected work, professional experience, and an archive. Case studies pair individual contributions with inspectable evidence.
+A static portfolio for data analytics and engineering. An interactive comparison shows how a substituted order can slip past a totals check. Three featured projects lead into a fourteen-project archive, professional experience and education. Each of the five case studies opens with a question and links to its supporting data.
 
 [Website](https://aaryamody.app/) · [Resume](assets/docs/AaryaMody_Resume.pdf) · [Design](DESIGN.md) · [Sources](docs/content-sources.md) · [Deployment](docs/hostinger-deploy.md)
 
@@ -15,8 +15,8 @@ The build generates the homepage, case-study directory indexes, the sitemap, ver
 The case studies offer these demonstrations.
 
 - Prooflane: original recorded synthetic failure and approval flow, with English captions and a text transcript.
-- DriftDoctor: dependency choice, repair reasoning, recorded validation and human review. A compact example appears on the homepage.
-- StockPulse: three fictional seeded quarters, four metrics, deterministic changes and provenance. A compact example appears on the homepage.
+- DriftDoctor: dependency choice, repair reasoning, recorded validation and human review.
+- StockPulse: three fictional seeded quarters, four metrics, deterministic changes and provenance.
 - Vehicle Price Forecasting: published RMSE/MAE comparisons, two chronological folds and observed weekly median vehicle prices.
 - Video Game Sales Dashboard: deterministic sample filters, regional totals, platform comparisons and filtered CSV export.
 
@@ -51,9 +51,9 @@ Target-aware tools accept `PORTFOLIO_BASE_URL` (default http://127.0.0.1:4173/) 
 
 ## Sources and identity
 
-Newsreader and Inter are self-hosted WOFF2 files. The original uppercase AM geometry, outlined Aarya Mody wordmark, horizontal/reversed lockups, SVG/PNG/ICO favicons and Apple touch icon share a canonical identity source. Lucide is imported narrowly. Pipeline transitions use the browser animation API after interaction, and motion follows the selected preference. Fonts and runtime assets are self-hosted.
+DM Sans and IBM Plex Mono are self-hosted WOFF2 files. The original slanted mark, outlined Aarya Mody wordmark, horizontal/reversed lockups, SVG/PNG/ICO favicons and Apple touch icon share a canonical identity source. Lucide is imported narrowly. The homepage uses local SVGs for the order comparison. Theme and motion controls store preferences in the browser when available.
 
-The demonstrations use pinned public project evidence and clearly labelled fixtures. They are portfolio implementations of selected flows. Source-derived diagrams and recorded execution outcomes are identified separately from actual browser captures. Frozen fixture checksums, source revisions, optional one-time exporters and data limitations are documented in [content sources](docs/content-sources.md). Normal builds require Node only.
+The demonstrations use pinned public project evidence and clearly labelled fixtures. They are portfolio implementations of selected flows. Project covers are illustrations. The recording, source files and benchmark results are linked from the relevant case studies. Frozen fixture checksums, source revisions, optional one-time exporters and data limitations are documented in [content sources](docs/content-sources.md). Normal builds require Node only.
 
 The resume and both portrait files retain their supplied bytes. Professional responsibilities, personal projects, courses, self-assessed languages and release qualifications retain their distinctions. Original code is [MIT](LICENSE); redistributed font/icon/animation notices accompany the release.
 

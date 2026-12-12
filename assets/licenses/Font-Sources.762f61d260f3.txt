@@ -1,0 +1,9 @@
+Local WOFF2 assets, Latin subsets. License texts accompany both fonts.
+
+DM Sans variable
+https://cdn.jsdelivr.net/fontsource/fonts/dm-sans:vf@latest/latin-wght-normal.woff2
+https://github.com/google/fonts/blob/main/ofl/dmsans/OFL.txt
+
+IBM Plex Mono Medium
+https://cdn.jsdelivr.net/fontsource/fonts/ibm-plex-mono@latest/latin-500-normal.woff2
+https://github.com/google/fonts/blob/main/ofl/ibmplexmono/OFL.txt
