@@ -45,11 +45,11 @@ Retain SQL Practice Project, CompatForge, OriginKeep, DeepTrail, ContextHalo, Jo
 
 ## Identity, type and redistributed notices
 
-Newsreader and Inter are self-hosted. [Exact font sources](../assets/licenses/Font-Sources.txt), [Newsreader OFL](../assets/licenses/Newsreader-OFL.txt), [Inter OFL](../assets/licenses/Inter-OFL.txt) and [runtime notices](../assets/licenses/THIRD-PARTY-NOTICES.txt) accompany the release.
+DM Sans and IBM Plex Mono are self-hosted. [Exact font sources](../assets/licenses/Font-Sources.txt), [DM Sans OFL](../assets/licenses/DM-Sans-OFL.txt), [IBM Plex Mono OFL](../assets/licenses/IBM-Plex-Mono-OFL.txt) and [runtime notices](../assets/licenses/THIRD-PARTY-NOTICES.txt) accompany the release.
 
-The uppercase AM geometry is original. `src/brand.mjs` and checked-in `src/brand-type.json` are the canonical identity inputs. Wordmark/social text outlines derive from bundled fonts using FontTools 4.67.0 with Brotli support; the one-time script records font hashes and axis settings. Newsreader uses weight 450/optical size 36; Inter uses weight 500. Wordmark spacing is optically adjusted. `scripts/outline-brand-type.py` reproduces the outline export; normal builds need no Python.
+The slanted mark, comparison paths and five project covers are original illustrations. The comparison labels come from the Prooflane fixture. `src/brand.mjs` and checked-in `src/brand-type.json` are the canonical identity inputs. Wordmark/social text outlines derive from bundled fonts using FontTools 4.67.0 with Brotli support; the one-time script records font hashes and axis settings. The exported DM Sans outlines use weight 680. IBM Plex Mono uses weight 500. Wordmark spacing is optically adjusted. `scripts/outline-brand-type.py` reproduces the outline export; normal builds need no Python.
 
-Node/Sharp generates the horizontal/compact/reversed SVGs, PNG/ICO favicons, Apple touch icon, and a social preview for each public page from those paths. These exports do not depend on installed system fonts. Lucide imports remain narrow. Native browser animation handles user-triggered pipeline transitions and result feedback. Generated notices accompany the redistributed fonts and icons.
+Node/Sharp generates the horizontal/compact/reversed SVGs, PNG/ICO favicons, Apple touch icon, and a social preview for each public page from those paths. These exports do not depend on installed system fonts. Lucide imports remain narrow. Native browser animation handles order comparison transitions and result feedback. Generated notices accompany the redistributed fonts and icons.
 
 Research included Motion/Lens Bloom, Landdding, Siteinspire, 60fps, Recent, Footer Design, Rauno Freiberg and the user's other supplied resources. No paid assets or templates were copied. Godly redirected to Recent; On.design required authentication. Reference-to-feature mapping is in the [redesign plan](portfolio-improvement-plan.md).
 
