@@ -24,9 +24,9 @@ OUT = ROOT / "src/fixtures"
 SOURCES = {
     "drift": ("DriftDoctor", "0760ce3772678fdb7309b467f41f0371c1c10feb", "evidence/phase9/agent-fallback-demo.json", "249a5f02bf6418e740b2917f4035efa0e90968a2"),
     "stock": ("StockPulse", "16f7dedd66af4d74d1f2fd3f68de255deaae1d5e", "scripts/seed-demo.ts", "cf2b2a85d8f629ff1ee1e01bce1413c9efdcf9bd"),
-    "forecast": ("Sales-Forcasting-Using-Time-Series-Analysis", "8e8f89947dee09edb3d5d0ef3345ab23320ee714", "data/benchmarks/car_prices_weekly_median.csv", "eb5e95184c4d43b0b4500be4e6fd5e8040d96019"),
-    "metrics": ("Sales-Forcasting-Using-Time-Series-Analysis", "8e8f89947dee09edb3d5d0ef3345ab23320ee714", "docs/RELEASE_BENCHMARK.md", "78a046dc7e92cdd5cda69b7ffbf6e149858d7574"),
-    "games": ("Video-Game-Sales-Dashboard", "6a843ac9b37283bf197b93fe12f8c1041abfb39a", "src/data/data_loader.py", "16089c15591bac3e35ff0c3dc6114734f95ac848"),
+    "forecast": ("Sales-Forecasting", "8e8f89947dee09edb3d5d0ef3345ab23320ee714", "data/benchmarks/car_prices_weekly_median.csv", "eb5e95184c4d43b0b4500be4e6fd5e8040d96019"),
+    "metrics": ("Sales-Forecasting", "8e8f89947dee09edb3d5d0ef3345ab23320ee714", "docs/RELEASE_BENCHMARK.md", "78a046dc7e92cdd5cda69b7ffbf6e149858d7574"),
+    "games": ("Game-Sales-Analytics", "6a843ac9b37283bf197b93fe12f8c1041abfb39a", "src/data/data_loader.py", "16089c15591bac3e35ff0c3dc6114734f95ac848"),
 }
 texts, provenance = {}, {}
 for key, (repo, revision, path, blob) in SOURCES.items():

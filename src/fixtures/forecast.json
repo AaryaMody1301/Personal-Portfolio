@@ -1,13 +1,13 @@
 {
   "sources": [
     {
-      "url": "https://github.com/AaryaMody1301/Sales-Forcasting-Using-Time-Series-Analysis/blob/8e8f89947dee09edb3d5d0ef3345ab23320ee714/data/benchmarks/car_prices_weekly_median.csv",
+      "url": "https://github.com/AaryaMody1301/Sales-Forecasting/blob/8e8f89947dee09edb3d5d0ef3345ab23320ee714/data/benchmarks/car_prices_weekly_median.csv",
       "revision": "8e8f89947dee09edb3d5d0ef3345ab23320ee714",
       "gitBlob": "eb5e95184c4d43b0b4500be4e6fd5e8040d96019",
       "sha256": "2c4cb959b198f5ce43a8fd3bae10d9c5c566153b5b68cea26b324b4b4f428717"
     },
     {
-      "url": "https://github.com/AaryaMody1301/Sales-Forcasting-Using-Time-Series-Analysis/blob/8e8f89947dee09edb3d5d0ef3345ab23320ee714/docs/RELEASE_BENCHMARK.md",
+      "url": "https://github.com/AaryaMody1301/Sales-Forecasting/blob/8e8f89947dee09edb3d5d0ef3345ab23320ee714/docs/RELEASE_BENCHMARK.md",
       "revision": "8e8f89947dee09edb3d5d0ef3345ab23320ee714",
       "gitBlob": "78a046dc7e92cdd5cda69b7ffbf6e149858d7574",
       "sha256": "15e068ae4ba14db851c841407e59b5235fa0d5ee4208c0ab58ad5590c406649b"
