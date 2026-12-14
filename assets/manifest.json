@@ -3,8 +3,8 @@
   "pages": [
     {
       "path": "index.html",
-      "hash": "689bb9d217476fc93090063bf62c8e1c9e1e64a97784b3de8ad67682338a8ace",
-      "bytes": 29418
+      "hash": "221a028897d0819814cf6f040119b460d414d817c5d6729c2b56b2f25b3f5a3b",
+      "bytes": 29421
     },
     {
       "path": "projects/prooflane/index.html",
@@ -23,13 +23,13 @@
     },
     {
       "path": "projects/sales-forecasting/index.html",
-      "hash": "bb0fa7ccd3e2da619cdd2546a339aecc0308a737718c3df5a3ce5dfbb77bec57",
-      "bytes": 26039
+      "hash": "459a9f4388aaacc39560b704d6467e1c9cb36f94e7dc0ac73dd00e80ed68b4b0",
+      "bytes": 25831
     },
     {
       "path": "projects/video-game-sales-dashboard/index.html",
-      "hash": "371c72456bc3a1b4307e93c19b24dd67748977d9d275e3da4a3cfe493c6ffb92",
-      "bytes": 34258
+      "hash": "4ab290ef938a243edb55cc8224cdad49e76c1b69ac9bfc2c07cc59810ff73387",
+      "bytes": 34222
     }
   ],
   "assets": [

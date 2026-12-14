@@ -22,8 +22,8 @@ The four browser-interactive fixtures include their source URLs, revisions, Git 
 | --- | --- |
 | drift.json | `83060bb1b05defc55faf963ca6a6c08f8fb2967b5eb4c02fec94596c661547a7` |
 | stock.json | `57199389e10c2bf3b865d0ab2ca588c42751f3da5372489ee24edc8a5aa99412` |
-| forecast.json | `5b65da8c516c391567019d7bd2ac9403a8e92207c19945e4b38cd1e24295e3ae` |
-| games.json | `564160ab4b827a6286033c089989b19ea8868c9501aa3ef01f7a74710b811b71` |
+| forecast.json | `8be10c129f26950b92d510cd43a36dbdfd50106ab2b7a9cd222bc94cc270707a` |
+| games.json | `5b6e59d812bf0fe670bf80079d46f58e48e773ed62c8f7e2a081ea651ff87458` |
 
 ### Interpretation
 
