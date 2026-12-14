@@ -302,7 +302,7 @@ test("mobile navigation, skip link, resume bytes and missing routes", async ({
     createHash("sha256")
       .update(await resume.body())
       .digest("hex"),
-  ).toBe("15476b1a5a2b94611d5f867aa1d64826a2b0978279c4053585794b9908fcf9f8");
+  ).toBe("ee0bcbfad252e33f07b9428b13c76c56b7efe08a261552604d3ae190c1e12115");
   expect((await request.get("/not-a-page/")).status()).toBe(404);
 });
 test("responsive pages, landscape and 200 percent reflow layout", async ({

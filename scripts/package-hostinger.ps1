@@ -38,7 +38,7 @@ try {
         finally { $portfolioEntryStream.Dispose(); $portfolioHasher.Dispose() }
         if ($portfolioHash -ne (Get-FileHash -LiteralPath (Join-Path $portfolioRoot $portfolioEntry.FullName) -Algorithm SHA256).Hash) { throw "Packaged bytes differ: $($portfolioEntry.FullName)" }
     }
-    if ((Get-FileHash -LiteralPath (Join-Path $portfolioRoot 'assets/docs/AaryaMody_Resume.pdf') -Algorithm SHA256).Hash -ne '15476B1A5A2B94611D5F867AA1D64826A2B0978279C4053585794B9908FCF9F8') { throw 'Authoritative resume bytes changed' }
+    if ((Get-FileHash -LiteralPath (Join-Path $portfolioRoot 'assets/docs/AaryaMody_Resume.pdf') -Algorithm SHA256).Hash -ne 'EE0BCBFAD252E33F07B9428B13C76C56B7EFE08A261552604D3AE190C1E12115') { throw 'Authoritative resume bytes changed' }
     Write-Output "Verified $($portfolioArchive.Entries.Count) runtime entries; every byte matches its source."
 } finally { $portfolioArchive.Dispose() }
 Move-Item -LiteralPath $portfolioTemporary -Destination $portfolioZip -Force
