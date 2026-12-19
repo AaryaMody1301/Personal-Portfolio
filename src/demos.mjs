@@ -4,7 +4,7 @@ const esc = value => String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;
 const option = (value,label,selected) => `<option value="${esc(value)}"${String(value)===String(selected)?" selected":""}>${esc(label)}</option>`;
 const select = (id,name,label,items,value) => `<div class="demo-field"><label for="${id}-${name}">${label}</label><select id="${id}-${name}" name="${name}">${items.map(([key,text])=>option(key,text,value)).join("")}</select></div>`;
 const unique = (rows,key) => [...new Set(rows.map(row=>row[key]))].sort((a,b)=>typeof a==="number"?a-b:String(a).localeCompare(String(b)));
-const initial = () => ({metric:"revenue",period:2,choice:"stg_orders_v2",step:0,score:"rmse",fold:0,week:24,platform:"all",genre:"all",year:"all",publisher:"all",compareA:"PS4",compareB:"PS5"});
+const initial = () => ({metric:"revenue",period:2,choice:"stg_orders_v2",step:0,score:"rmse",fold:0,week:24,platform:"all",genre:"all",year:"all",publisher:"all",region:"na_sales",compareA:"PS4",compareB:"PS5"});
 const driftSteps = ["Incident","Choose","Repair","Validate","Review"];
 
 function driftResult(data,state,expanded) {
@@ -13,7 +13,17 @@ function driftResult(data,state,expanded) {
   const after=`<div class="sql-panel"><span>${correct?"Published repair":"Candidate to review"}</span><pre><code>${esc(correct?data.after:data.before.replace("stg_orders'","stg_orders_archive'"))}</code></pre></div>`;
   const decision=`<p class="decision ${correct?"decision-pass":"decision-review"}"><span aria-hidden="true">${correct?"✓":"↗"}</span> ${correct?"Current dependency matches the business context.":"Escalate: the archive is historical, outside the live-mart contract."}</p>`;
   const evidence=`<dl class="demo-stats"><div><dt>Recorded build</dt><dd>${data.recordedBuildBefore} → ${data.recordedBuildAfter}</dd></div><div><dt>Model calls</dt><dd>${data.recordedModelCalls}</dd></div><div><dt>Oracle checks</dt><dd>${Object.values(data.recordedChecks).filter(Boolean).length} / ${Object.keys(data.recordedChecks).length}</dd></div></dl><p class="demo-note">Published correct-path results. This browser demonstration does not rerun dbt or a model.</p>`;
-  if(!expanded) return `<p class="demo-kicker">A missing reference. Two observed candidates.</p>${after}${decision}<p class="demo-note">The published trajectory selects <code>stg_orders_v2</code> and reports build ${data.recordedBuildBefore} → ${data.recordedBuildAfter}.</p>`;
+  const broken=expanded&&state.step===0;
+  const graph=`<div class="lineage">
+    <div><code>stg_orders</code><strong>Missing</strong></div>
+    <div class="${broken?'':correct?'current':'historic'}"><code>${esc(state.choice)}</code><strong>${correct?"Current":"Historical"}</strong></div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 25C50 25 50 50 100 50" class="missing"/>
+      <path d="M0 75C50 75 50 50 100 50" class="${broken?'pending':correct?'current':'historic'}"/>
+    </svg>
+    <div>Orders mart<strong>${broken?"Broken":correct?"Proposed repair":"Review"}</strong></div>
+  </div>`;
+  if(!expanded) return `${graph}<p class="demo-kicker">A missing reference. Two observed candidates.</p>${after}${decision}<p class="demo-note">The published trajectory selects <code>stg_orders_v2</code> and reports build ${data.recordedBuildBefore} → ${data.recordedBuildAfter}.</p>`;
   const panels=[
     `${before}<p>The mart must preserve <code>order_id</code> and <code>amount</code>. Its old staging reference no longer exists.</p>`,
     `<p>The business context identifies <code>stg_orders_v2</code> as current. <code>stg_orders_archive</code> is a historical snapshot.</p>${decision}`,
@@ -21,7 +31,7 @@ function driftResult(data,state,expanded) {
     correct?evidence:`${decision}<p>No validation is run here. Inspect the published current-dependency path in the source evidence.</p>`,
     `${decision}<p>${correct?"Hand the SQL diff, recorded checks and reasoning to a human reviewer. The original workflow does not deploy an unreviewed repair.":"Hand the unresolved dependency choice to a human reviewer instead of accepting a historical source."}</p>${correct?evidence:""}`,
   ];
-  return `<div class="demo-step-title"><span class="demo-kicker">Step ${state.step+1} / 5</span><h${level}>${["Read the incident.","Respect the contract.","Inspect the proposed change.","Check the recorded evidence.","Keep the human in the loop."][state.step]}</h${level}></div><div class="drift-panel">${panels[state.step]}</div>`;
+  return `${graph}<div class="demo-step-title"><span class="demo-kicker">Step ${state.step+1} / 5</span><h${level}>${["Read the incident.","Respect the contract.","Inspect the proposed change.","Check the recorded evidence.","Keep the human in the loop."][state.step]}</h${level}></div><div class="drift-panel">${panels[state.step]}</div>`;
 }
 function stockResult(data,state,expanded) {
   const metric=data.metrics.find(m=>m.key===state.metric),result=stockComparison(data,state.period,state.metric);
@@ -45,12 +55,29 @@ function forecastResult(data,state,expanded) {
   }
   return `<p class="demo-kicker">Published mean-fold ${state.score.toUpperCase()} · lower is better</p>${bars}<p class="model-winner"><span class="status-dot" aria-hidden="true"></span>${esc(winner.name)} has the lowest reviewed ${state.score.toUpperCase()}.</p><p class="demo-note">Weekly median vehicle prices (USD). 32 observed weeks, two holdout folds. Model bars show published aggregates.</p>${foldMarkup}`;
 }
+// Only two buckets identify a specific geography. Keep PAL and Other
+// in the bar chart instead of assigning those sales to countries.
+function regionalMap(totals,peak,rows,state){
+  const leader=rows.reduce((a,b)=>a[state.region]>=b[state.region]?a:b);
+  const label=regions.find(([key])=>key===state.region)[1];
+  return `<div class="geo"><svg class="map" viewBox="0 0 480 210" aria-hidden="true">
+    <path d="M13 42 64 21 112 29 128 18 159 39 132 70 113 73 93 99 103 115 77 106 53 71 45 49 18 58Z
+    M130 15 172 7 158 36Z M105 111 132 108 169 131 135 184 120 194 124 156 104 138Z
+    M201 91 225 75 264 85 279 119 246 170 227 126 208 124Z M213 70 235 37 265 31 283 41 328 19 414 33 371 63 354 93 334 88 309 114 275 80 256 83 246 68 223 78Z
+    M369 73 379 58 376 75 369 80Z M360 157 376 141 398 143 407 168 386 180 358 173Z"/>
+${[["na_sales",83,63,"North America"],["jp_sales",375,71,"Japan"]].map(([key,x,y,name])=>`
+      <circle class="${key===state.region?"chosen":""}" cx="${x}" cy="${y}" r="${Math.sqrt(totals[key]/peak)*26}"/>
+      <text x="${x}" y="${y+46}">${name}</text><text x="${x}" y="${y+63}">${number(totals[key])}M</text>`).join("")}</svg>
+    ${[["na_sales",17.3],["jp_sales",78.1]].map(([key,x])=>`<button disabled class="pin" style="left:${x}%;top:${key==="na_sales"?30:34}%" data-region="${key}" aria-label="Inspect ${regions.find(([k])=>k===key)[1]}" aria-pressed="${state.region===key}"></button>`).join("")}
+    </div>
+    <p class="regional-lead" role="status">${label} · ${totals[state.region]?`Top release in this sample: ${esc(leader.title)} (${esc(leader.console)}) · ${number(leader[state.region])}M`:"No reported sales in this sample."}</p>`;
+}
 function gamesResult(data,state,expanded) {
   const rows=filterGames(data.rows,state),totals=gameTotals(rows),peak=Math.max(...regions.map(([key])=>totals[key]),1);
   const bars=regions.map(([key,label])=>`<div class="region-row"><div><span>${label}</span><strong>${number(totals[key])}M</strong></div><span class="ranking-track"><span class="bar-fill" data-axis="x" style="--amount:${totals[key]/peak*100}%"></span></span></div>`).join("");
   let comparison="";
   if(expanded) comparison=`<div class="platform-comparison">${[state.compareA,state.compareB].map(platform=>{const group=rows.filter(row=>row.console===platform);return `<div><span>${esc(platform)}</span><strong>${number(gameTotals(group).total_sales)}M</strong><small>${group.length} sample games</small></div>`;}).join("")}</div><p class="demo-note">Platform comparison within the active filtered cohort.</p><div class="demo-table-scroll game-rows" tabindex="0" role="region" aria-label="Filtered sample games table"><table><caption>Filtered synthetic sample · reported lifetime sales in millions</caption><thead><tr><th scope="col">Game / platform</th><th scope="col">Genre</th><th scope="col">Released</th><th scope="col">Score</th><th scope="col">Sales (M)</th></tr></thead><tbody>${rows.map(row=>`<tr><th scope="row">${esc(row.title)} <span>${esc(row.console)}</span></th><td>${esc(row.genre)}</td><td>${row.release_date}</td><td>${row.critic_score===null?"Unavailable":number(row.critic_score,1)}</td><td>${number(row.total_sales)}</td></tr>`).join("")}</tbody></table></div>`;
-  return `<dl class="demo-stats games-stats"><div><dt>Sample games</dt><dd data-game-count>${rows.length}<span> / 30</span></dd></div><div><dt>Lifetime sales</dt><dd>${number(totals.total_sales)}<span>M</span></dd></div></dl>${rows.length?`<div class="regional-chart" role="group" aria-label="Reported lifetime sales by region">${bars}</div>`:`<div class="demo-empty"><strong>No games match these filters.</strong><p>Change a filter or reset to explore all 30 sample games.</p></div>`}${comparison}<p class="demo-note">Synthetic seed-42 sample. Sales are lifetime totals, grouped by release date.</p>`;
+  return `<dl class="demo-stats games-stats"><div><dt>Sample games</dt><dd data-game-count>${rows.length}<span> / 30</span></dd></div><div><dt>Lifetime sales</dt><dd>${number(totals.total_sales)}<span>M</span></dd></div></dl>${rows.length?`${expanded?regionalMap(totals,peak,rows,state):""}<div class="regional-chart" role="group" aria-label="Reported lifetime sales by region">${bars}</div>`:`<div class="demo-empty"><strong>No games match these filters.</strong><p>Change a filter or reset to explore all 30 sample games.</p></div>`}${comparison}<p class="demo-note">Synthetic seed-42 sample. Sales are lifetime totals, grouped by release date.</p>`;
 }
 const resultFor={driftdoctor:driftResult,stockpulse:stockResult,"sales-forecasting":forecastResult,"video-game-sales-dashboard":gamesResult};
 
@@ -68,6 +95,7 @@ export function renderDemo(slug,data,expanded=false) {
   } else if(slug==="sales-forecasting") {
     controls=`<div class="segmented-control" role="group" aria-label="Benchmark scoring metric">${["rmse","mae"].map(key=>`<button type="button" data-score="${key}" aria-pressed="${state.score===key}">${key.toUpperCase()}</button>`).join("")}</div>`;
     if(expanded) controls+=select(id,"fold","Chronological fold",[[0,"Fold 1 · 24 training weeks"],[1,"Fold 2 · 28 training weeks"]],0)+select(id,"week","Inspect observed week",data.observations.map((row,index)=>[index,row.date]),state.week);
+    if(expanded) extra=`<label class="scrub">Explore the 32 observed weeks<input type="range" class="week-slider" min="0" max="${data.observations.length-1}" value="${state.week}"></label>`;
     sourceValues=`<div class="demo-table-scroll" tabindex="0" role="region" aria-label="Published forecasting scores"><table><caption>Published means over two chronological folds</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Mean fold RMSE</th></tr></thead><tbody>${data.models.map(m=>`<tr><th scope="row">${m.name}</th><td>${number(m.mae)}</td><td>${number(m.rmse)}</td></tr>`).join("")}</tbody></table></div>${expanded?`<div class="demo-table-scroll observations-table" tabindex="0" role="region" aria-label="All observed weekly prices"><table><caption>32 observed weekly median vehicle prices, USD</caption><thead><tr><th scope="col">Week</th><th scope="col">Observed median price</th></tr></thead><tbody>${data.observations.map(row=>`<tr><th scope="row">${row.date}</th><td>$${number(row.value)}</td></tr>`).join("")}</tbody></table></div>`:""}`;
   } else {
     controls=select(id,"platform","Platform",[["all","All platforms"],...unique(data.rows,"console").map(x=>[x,x])],"all")+select(id,"genre","Genre",[["all","All genres"],...unique(data.rows,"genre").map(x=>[x,x])],"all");
@@ -84,8 +112,16 @@ export function initializeDemo(root) {
   const slug=root.dataset.demo,expanded=root.dataset.expanded==="true",data=JSON.parse(root.querySelector("[data-fixture]").textContent);
   let state=initial();
   function update(announce=true) {
+    const regionFocus=document.activeElement?.dataset.region;
     const focusedPeriod=document.activeElement?.matches(".stock-bar")?document.activeElement.dataset.period:null;
     root.querySelector(".demo-results").innerHTML=resultFor[slug](data,state,expanded);
+    for(const button of root.querySelectorAll("[data-region]"))button.disabled=false;
+    if(regionFocus)root.querySelector(`[data-region="${regionFocus}"]`)?.focus({preventScroll:true});
+    const slider=root.querySelector('.week-slider');
+    if(slider){
+      slider.value=state.week;
+      slider.setAttribute("aria-valuetext",data.observations[state.week].date);
+    }
     for(const button of root.querySelectorAll("[data-period]"))button.disabled=false;
     if(focusedPeriod!==null)root.querySelector(`[data-period="${focusedPeriod}"]`)?.focus({preventScroll:true});
     for(const control of root.querySelectorAll("select")) control.value=String(state[control.name]);
@@ -102,6 +138,20 @@ export function initializeDemo(root) {
       root.dispatchEvent(new CustomEvent("demo:change",{bubbles:true}));
     }
   }
+  root.querySelector(".week-slider")?.addEventListener("input",event=>{
+    state.week=Number(event.target.value);
+    update(false);
+  });
+  root.addEventListener("click",event=>{
+    const plot=event.target.closest(".fold-chart");
+    if(!plot)return;
+    const point=plot.createSVGPoint();
+    point.x=event.clientX;
+    point.y=event.clientY;
+    const x=point.matrixTransform(plot.getScreenCTM().inverse()).x;
+    state.week=Math.min(31,Math.max(0,Math.round((x-42)/510*31)));
+    update();
+  });
   root.addEventListener("change",event=>{
     const control=event.target.closest("select");if(!control)return;
     state[control.name]=["period","fold","week"].includes(control.name)?Number(control.value):control.value;
@@ -115,6 +165,7 @@ export function initializeDemo(root) {
       if (expanded && state.step===0) state.step=1;
     }
     else if(button.dataset.step!==undefined) state.step=Number(button.dataset.step);
+    else if(button.dataset.region) state.region=button.dataset.region;
     else if(button.dataset.score) state.score=button.dataset.score;
     else if(button.dataset.period!==undefined) state.period=Number(button.dataset.period);
     else if(button.dataset.demoAction==="next") state.step=Math.min(4,state.step+1);

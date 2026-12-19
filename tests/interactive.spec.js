@@ -12,6 +12,7 @@ test("order comparison responds to keyboard and explicit motion preferences", as
   page,
 }) => {
   await page.goto("/");
+  await page.locator("#work-prooflane .try summary").click();
   const stage = page.locator(".trace");
   await page.getByLabel("Motion preference").selectOption("reduced");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
@@ -37,6 +38,9 @@ test("appearance persists through case navigation and expanded archive is access
   page,
 }) => {
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-mode","dark");
+  await page.locator(".theme").click();
+  await expect(page.locator("html")).toHaveAttribute("data-mode","light");
   await page.getByRole("button", { name: "Switch to dark appearance" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
   await page.locator("#archive>summary").click();
@@ -44,7 +48,7 @@ test("appearance persists through case navigation and expanded archive is access
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(scan.violations).toEqual([]);
-  await page.locator('#archive a[href="/projects/sales-forecasting/"]').click();
+  await page.locator('#work-sales-forecasting > a[href="/projects/sales-forecasting/"]').click();
   await expect(page.locator("h1")).toHaveText("Vehicle Price Forecasting");
   await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
   await page
@@ -68,7 +72,7 @@ test("section navigation follows scrolling and storage denial leaves motion cont
   await page.goto("/");
   await page.getByLabel("Motion preference").selectOption("full");
   await page.locator(".theme").click();
-  await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
   for (const id of ["experience", "projects"]) {
     await page
       .locator(`#${id}`)
@@ -185,7 +189,7 @@ test("expanded interactive controls pass accessibility after changing state", as
     expect(scan.violations).toEqual([]);
   }
 });
-test("desktop and small-screen opening frames show the first data comparison", async ({
+test("desktop and small-screen opening frames show the full interactive pipeline", async ({
   page,
 }, testInfo) => {
   test.skip(
@@ -198,7 +202,7 @@ test("desktop and small-screen opening frames show the first data comparison", a
     await page.evaluate(() => document.fonts.ready);
     expect(
       await page
-        .locator(".trace .toggle")
+        .locator(".scope .step-controls button:last-of-type")
         .evaluate((el) => el.getBoundingClientRect().bottom + scrollY),
     ).toBeLessThanOrEqual(844);
     if (width === 390)
@@ -219,4 +223,68 @@ test("desktop and small-screen opening frames show the first data comparison", a
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBeTruthy();
+});
+
+test("pipeline, palette, skills, activity and technology filters",async ({page})=>{
+  await page.goto("/");
+  await page.getByRole("button",{name:"Transformation"}).click();
+  await expect(page.locator("#stage-2")).toContainText("PySpark");
+  await page.keyboard.press("Control+k");
+  const input=page.getByRole("searchbox",{name:"Search sections and projects"});
+  await input.fill("skills");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/#skills$/);
+  await page.getByRole("button",{name:"Applied AI"}).click();
+  await expect(page.locator(".network a.active")).toHaveText(/Prooflane/);
+  await page.locator(".repos select").selectOption("DuckDB");
+  await expect(page.locator(".repos a:visible")).toHaveCount(3);
+  await page.locator(".history button").last().click();
+  await expect(page.locator(".month")).toContainText("Dec 2026 · 8 commits");
+});
+
+test("orbit controls still work without WebGL and honor reduced motion",async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.addInitScript(()=>{
+    Object.defineProperty(HTMLCanvasElement.prototype,"transferControlToOffscreen",{value:undefined});
+    const context=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args){
+      return type.startsWith('webgl') ? null : context.call(this,type,...args);
+    };
+  });
+  await page.goto("/");
+  await expect(page.locator(".node")).toHaveCount(6);
+  await expect(page.locator(".still")).toBeVisible();
+  await page.locator(".node").first().press("ArrowLeft");
+  await expect(page.locator("#stage-5")).toContainText("Power BI");
+  await page.getByRole("button",{name:"Next stage"}).click();
+  await expect(page.locator("#stage-0")).toBeVisible();
+  await page.getByLabel("Motion preference").selectOption("full");
+  await page.locator(".scope").scrollIntoViewIfNeeded();
+  await expect(page.locator(".still")).toBeVisible();
+  await page.getByRole("searchbox",{name:"Search repositories"}).fill("DriftDoctor");
+  await expect(page.locator(".repos a:visible")).toHaveCount(1);
+});
+
+test("inspect order IDs, scrub the holdout and select a sales region",async ({page})=>{
+  await page.goto("/projects/prooflane/");
+  const orders=page.locator(".compare");
+  await expect(orders.locator("output")).toContainText("ID mismatch");
+  await orders.getByText("ord_101",{exact:true}).click();
+  await expect(orders.locator("output")).toContainText("IDs match");
+  await page.goto("/projects/sales-forecasting/#demo");
+  const forecast=await ready(page,"sales-forecasting");
+  const range=forecast.locator(".week-slider");
+  await expect(range).toBeVisible();
+  await range.press("End");
+  await expect(range).toHaveValue("31");
+  await expect(page.locator(".week-reading")).toContainText("2015-07-26");
+  await page.goto("/projects/video-game-sales-dashboard/#demo");
+  const dashboard=await ready(page,"video-game-sales-dashboard");
+  const japan=dashboard.getByRole("button",{name:"Inspect Japan"});
+  // Move the offscreen marker clear of the sticky header before testing a real pointer click.
+  await japan.evaluate(button=>button.scrollIntoView({block:"center",behavior:"instant"}));
+  await expect(japan).toBeInViewport({ratio:0.95});
+  await japan.click();
+  await expect(japan).toHaveAttribute("aria-pressed","true");
+  await expect(page.locator(".regional-lead")).toContainText("Japan");
 });

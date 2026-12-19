@@ -8,18 +8,22 @@ export const digest = (bytes) =>
   createHash("sha256").update(bytes).digest("hex");
 const caseAssets = caseProjects.flatMap(({ slug }) => [
   `assets/images/og-${slug}.jpg`,
+  `assets/images/projects/${slug}-compact.webp`,
   ...(slug === "prooflane"
     ? [
         "assets/images/projects/prooflane-source-failure.png",
         "assets/media/prooflane-demo.mp4",
         "assets/media/prooflane-demo.en.vtt",
       ]
-    : [`assets/images/projects/${slug}.svg`]),
+    : [`assets/images/projects/${slug}.webp`]),
 ]);
 const leaves = [
+  "assets/js/cosmos.mjs",
+  "assets/images/cosmos.webp",
+  "assets/images/cosmos-small.webp",
   "assets/images/trace-totals.svg",
   "assets/images/trace-ids.svg",
-  "assets/images/projects/prooflane.svg",
+  "assets/images/projects/prooflane.webp",
   "assets/fonts/dm-sans.woff2",
   "assets/fonts/ibm-plex-mono.woff2",
   "assets/images/portrait.webp",

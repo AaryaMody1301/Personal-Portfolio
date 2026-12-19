@@ -1,29 +1,26 @@
-# Aarya Mody’s portfolio
+# Data Universe
 
-## First impression
+The homepage moves from an interactive globe to five inspectable projects, a reverse chronological timeline, skills, education and training, public code, then contact. Professional work is described separately from personal experiments. Keep illustrative and recorded evidence labelled.
 
-Show the name, current role and a real data question together. The Prooflane comparison uses three paths for three synthetic orders. Totals shows $285 on both sides. Order IDs highlights the substitution from `ord_102` to `ord_902` in orange. Text explains the change, and the link leads to both files, the row-level check, the recording and its transcript.
+## Identity and layout
 
-The homepage features Prooflane, DriftDoctor and StockPulse. The archive links to the other two cases and the remaining repositories. Keep personal work separate from the professional experience section. The example in Experience illustrates a reconciliation method with synthetic values. State the dry-run and sandbox scope.
+- Use DM Sans for the name, section titles and reading text. Use IBM Plex Mono for pipeline stages, dates, technologies and provenance.
+- The default background is obsidian (#030508). Blue (#4169FF) identifies primary actions. Cyan (#00E5FF) marks selections and ultraviolet (#895CFF) adds depth to the orbits. Use the theme tokens in `src/styles.css`, `src/observatory.css` and `src/universe.css` for text and surfaces.
+- Keep the angular AM geometry in `src/brand.mjs`. The five existing project covers retain their individual palettes. They are illustrations.
+- Use the same floating navigation, focus styles, theme, command dialog and contact controls across all six pages. Keep direct links and native disclosures usable if a script fails.
 
-## Visual system
+## Pipeline and controls
 
-| Purpose | Light | Dark |
-| --- | --- | --- |
-| Page | `#fbfcfe` | `#10131b` |
-| Headings | `#10121a` | `#f5f6fc` |
-| Body | `#424955` | `#cbd1df` |
-| Labels | `#545e6d` | `#adb9cb` |
-| Actions and focus | `#173fee` | `#88adff` |
-| Changed identifier | `#b82d09` | `#ff8969` |
-| Secondary surface | `#edf1f7` | `#1f2737` |
+The six selectable waypoints trace ingestion, storage, transformation, validation, analytics and visualization. Select a point, use the arrow keys on a point, or step through the explanations with the previous and next buttons. Drag the globe to rotate it. Vertical swipes still scroll the document. The orbit and its points are illustrative.
 
-Use DM Sans for large headings and readable body copy. Set identifiers, dates and short labels in IBM Plex Mono. The monogram, site icons and social cards share a single geometry in `src/brand.mjs`. The five project covers are illustrations. Keep numeric claims in text and in the fixture-backed demos.
+`src/controls.mjs` requests the renderer when the opening scene is visible, motion is enabled and the browser has idle time. The hashed `src/cosmos.mjs` module draws procedural terrain and stream geometry in WebGL. It renders in a dedicated worker on browsers that support transferring the canvas. Other browsers can render on the main thread. A matching static first frame supports reduced motion, missing WebGL and context loss. The labels and controls are HTML. Keep essential text independent of graphics.
 
-## Layout and interaction
+Run `node scripts/render-cosmos.mjs` after geometry changes with Playwright Chromium installed. Run `node scripts/project-art.mjs` for project illustration changes. These offline steps regenerate the local WebP originals. Commit both sizes and run `npm run build` to refresh social previews, page markup and asset hashes. Production hosting only needs the static package.
 
-- Pair the name and plot on desktop. Stack the introduction, actions and comparison on phones. Keep all four navigation links visible.
-- Use one link per featured project. Start each case with a question, a short answer and direct links to the demo and repository. Follow with the method, results, limitations and sources.
-- Keep the order comparison keyboard accessible. Preserve both appearance and motion preferences when browser storage is available. The system motion preference is the default.
-- With JavaScript disabled, keep the comparison result, archive, source material, résumé and contact links accessible. Load video on demand with English captions and an expandable transcript.
-- Check the six pages at 320, 390, 768 and 1440 CSS pixels. Verify dark mode, zoom-equivalent reflow, navigation history, deep links, focus visibility and CSV export.
+The system motion preference applies until overridden in the footer. Suspend rendering offscreen and in background tabs. Keep focus visible, respect zoom and check widths of 320, 360, 390, 430, 768, 1024, 1440 and 1920 CSS pixels, both themes and no-script browsing.
+
+## Evidence
+
+Update the portfolio history in `src/content.mjs` from the named Git revision using the documented non-merge author query. Preserve zero months, snapshot date and commit link together. Use the stack fields for repository filters. The network pairs each discipline with a related project. Employer tools appear as context and are not necessarily dependencies of those projects.
+
+Keep the archived projects, legacy aliases, published routes, résumé, project fixture provenance and recording intact. The games map only places North America and Japan. PAL and Other remain aggregates in the regional bars.

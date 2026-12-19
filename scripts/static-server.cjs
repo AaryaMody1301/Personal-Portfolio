@@ -14,6 +14,7 @@ const contentTypes = {
   ".json": "application/json",
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
   ".jpg": "image/jpeg",
   ".png": "image/png",
   ".ico": "image/vnd.microsoft.icon",
@@ -84,7 +85,7 @@ const server = http.createServer((request, response) => {
     }
     const compressed =
       /\bgzip\b/.test(request.headers["accept-encoding"] || "") &&
-      /\.(?:html|css|js|json|svg|txt|vtt|xml|ttf)$/i.test(filePath);
+      /\.(?:html|css|m?js|json|svg|txt|vtt|xml|ttf)$/i.test(filePath);
     response.writeHead(streamOptions ? 206 : 200, {
       "Content-Type": contentTypes[extension] || "application/octet-stream",
       "Cache-Control": "no-store",

@@ -88,7 +88,7 @@ for (const [index, route] of routes.entries())
       ),
     ).toBeTruthy();
   });
-test("three featured projects, fourteen archive projects and native disclosure", async ({
+test("five featured projects, twelve archive projects and native disclosure", async ({
   page,
 }) => {
   await page.goto("/");
@@ -96,17 +96,19 @@ test("three featured projects, fourteen archive projects and native disclosure",
     "Prooflane",
     "DriftDoctor",
     "StockPulse",
+    "Vehicle Price Forecasting",
+    "Video Game Sales Dashboard",
   ]);
-  await expect(page.locator(".archive-item")).toHaveCount(14);
+  await expect(page.locator(".archive-item")).toHaveCount(12);
   await expect(page.locator("#archive")).not.toHaveAttribute("open", "");
   await page.locator("#archive>summary").click();
   await expect(page.locator("#work-sql-practice-project")).toBeVisible();
   await expect(page.locator("#archive")).not.toContainText("StockPulse");
   await expect(
-    page.locator('#archive a[href="/projects/sales-forecasting/"]'),
+    page.locator('.features .project > a[href="/projects/sales-forecasting/"]'),
   ).toBeVisible();
   await expect(
-    page.locator('#archive a[href="/projects/video-game-sales-dashboard/"]'),
+    page.locator('.features .project > a[href="/projects/video-game-sales-dashboard/"]'),
   ).toBeVisible();
   await page.goto("/?view=world#island-originkeep");
   await expect(page).toHaveURL(/\/#work-originkeep$/);
@@ -285,10 +287,13 @@ test("mobile navigation, skip link, resume bytes and missing routes", async ({
   await expect(skip).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
+  if(await page.locator(".menu").isVisible()) await page.locator(".menu").click();
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await expect(nav.getByRole("link")).toHaveText([
+    "Home",
     "Work",
     "Experience",
+    "Skills",
     "About",
     "Contact",
   ]);
@@ -314,7 +319,7 @@ test("responsive pages, landscape and 200 percent reflow layout", async ({
   );
   // This sweep performs several dozen cold navigations across six routes.
   test.setTimeout(90000);
-  for (const width of [320, 390, 768, 1440]) {
+  for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 844 });
     for (const route of routes) {
       await page.goto(route);
@@ -421,6 +426,7 @@ test("visual baseline: homepage and StockPulse", async ({ page }, testInfo) => {
     "Reviewed Linux Chromium baselines",
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.setFixedTime(new Date("2026-12-19T10:30:00Z"));
   await page.goto("/");
   await stable(page);
   await expect(page).toHaveScreenshot("portfolio-home.png");

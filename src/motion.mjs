@@ -35,7 +35,7 @@ export function initializeMotion() {
   document.addEventListener("demo:change", event => {
     if (reduced() || document.hidden) return;
     for (const panel of event.target.querySelectorAll(".demo-big-number,.drift-panel,.demo-empty")) {
-      panel.animate([{ opacity: 0.65 }, { opacity: 1 }], { duration: 180 });
+      panel.animate([{ translate: "0 3px" }, { translate: "0" }], { duration: 180, easing: "ease-out" });
     }
   });
 }

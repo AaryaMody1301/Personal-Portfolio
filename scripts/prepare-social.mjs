@@ -69,19 +69,18 @@ const socialTitles = {
 };
 for (const project of [null, ...caseProjects]) {
   const lines = socialTitles[project?.slug ?? "home"];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#fbfcfe"/>
- <g transform="translate(60 50)">${monogram("#173fee")}</g>
- ${outlinedText(project ? "selected" : "positioning", 150, 65, project ? 324 : 369, "#173fee")}
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#05070d"/>
+ <g transform="translate(60 50)">${monogram("#75baff")}</g>
+ ${outlinedText(project ? "selected" : "positioning", 150, 65, project ? 324 : 369, "#75baff")}
  ${lines.map(([key, width], i) => outlinedText(key, 60, project ? (lines.length === 2 ? 226 + i * 89 : 258) : 163 + i * 145, width)).join("")}
- <path d="M60 516H1140" stroke="#cdd3df"/>${outlinedText("domain", 60, 550, 174, "#545e6d")}${project ? outlinedText("wordmark", 986, 545, 154) : ""}</svg>`;
-  const art = project ? `projects/${project.slug}.svg` : "trace-ids.svg";
-  const image = await sharp(`assets/images/${art}`)
-    .resize(project ? 555 : 666)
-    .png()
-    .toBuffer();
+ <path d="M60 516H1140" stroke="#323d58"/>${outlinedText("domain", 60, 550, 174, "#afbedb")}${project ? outlinedText("wordmark", 986, 545, 154) : ""}</svg>`;
+  const art = project && `projects/${project.slug}.webp`;
+  const image = project ? await sharp(`assets/images/${art}`)
+    .resize(555).png().toBuffer() :
+    await sharp("assets/images/cosmos.webp").resize(690).png().toBuffer();
   const jpg = await sharp(Buffer.from(svg))
     .composite([
-      { input: image, top: project ? 139 : 120, left: project ? 585 : 480 },
+      { input: image, top: project ? 139 : 56, left: project ? 585 : 498 },
     ])
     .jpeg({ quality: 88, mozjpeg: true })
     .toBuffer();

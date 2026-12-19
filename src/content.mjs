@@ -1,4 +1,4 @@
-export const site = {name:"Aarya Mody",origin:"https://aaryamody.app",date:"2026-12-12",email:"aaryamody5@gmail.com",phone:"+918000334499",resume:"/assets/docs/AaryaMody_Resume.pdf",linkedin:"https://www.linkedin.com/in/aarya-mody",github:"https://github.com/AaryaMody1301",description:"Aarya Mody builds SQL and Python pipelines, validates Databricks lakehouse data, and reconciles reporting outputs. Explore selected work and professional experience."};
+export const site = {name:"Aarya Mody",origin:"https://aaryamody.app",date:"2026-12-19",email:"aaryamody5@gmail.com",phone:"+918000334499",resume:"/assets/docs/AaryaMody_Resume.pdf",linkedin:"https://www.linkedin.com/in/aarya-mody",github:"https://github.com/AaryaMody1301",description:"Aarya Mody builds SQL and Python pipelines, validates Databricks lakehouse data, and reconciles reporting outputs. Explore selected work and professional experience."};
 export const projects = [
  {
   id: "work-prooflane",
@@ -87,7 +87,7 @@ export const repairEvidence = {
  }
 };
 export const featured = projects.filter(project => project.featured);
-export const archive = projects.filter(project => !project.featured);
+export const archive = projects.filter(project => !project.slug);
 export const caseProjects = projects.filter(project => project.slug);
 export const pagePaths = ["index.html", ...caseProjects.map(project => `projects/${project.slug}/index.html`)];
 export const pageURL=path=>path==="index.html"?"/":"/"+path.replace(/index\.html$/,"");
@@ -143,4 +143,34 @@ export const experience=[
  },
  {title:"Data Analyst",summary:"I automated recurring reports with Python and SQL, combined ERP and CRM data, and built sales forecasts and Power BI dashboards.",context:"Data Pipelines & Analytics",company:"IITS — Integrated IT Solutions",dates:"Apr 2023 — Dec 2025",location:"Surat, India",bullets:["Automated recurring data preparation and reporting with Python and SQL stored procedures; integrated ERP and CRM inputs into shared staging structures.","Developed sales-forecasting workflows and Power BI dashboards with KPI monitoring, alerts, and drill-through analysis."]},
  {title:"Data Analyst Intern",summary:"I cleaned and validated datasets in SQL and Python and documented how fields changed between systems.",company:"IITS — Integrated IT Solutions",dates:"Apr 2022 — Mar 2023",location:"Surat, India",bullets:["Wrote SQL and Python for data cleaning, transformation, and validation; documented data models, mappings, and business transformations."]},
+];
+
+export const stages = [
+  ["Ingestion", "Capture new orders and changes from the ERP."],
+  ["Storage", "Keep a replayable history in Databricks."],
+  ["Transformation", "Deduplicate and join records with SQL and PySpark."],
+  ["Validation", "Reconcile order IDs and totals with the source."],
+  ["Analytics", "Calculate measures from the validated records."],
+  ["Visualization", "Trace a Power BI result back to individual orders."],
+];
+export const disciplines = [
+  ["Data engineering", "Databricks · PySpark · dbt", "driftdoctor"],
+  ["Analytics", "Python · pandas · statsmodels", "sales-forecasting"],
+  ["Databases", "SQL · PostgreSQL · Prisma", "stockpulse"],
+  ["Visualization", "Power BI · Dash · Plotly", "video-game-sales-dashboard"],
+  ["Programming", "Python · TypeScript", "stockpulse"],
+  ["Applied AI", "Gemini · Human review", "prooflane"],
+  ["Development tools", "Git · dbt tests", "driftdoctor"],
+];
+// git log 183ee02 --author=Aarya --no-merges --pretty=%as, grouped by month.
+export const activity = [10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,34,33,0,8];
+
+export const skillNotes = [
+  ["At Brentwood I integrate ERP records with SQL and PySpark in Databricks. My dbt project explores what happens when an upstream model changes.",1],
+  ["I built sales forecasts at IITS. In my vehicle price study, I compare models on the same chronological holdouts.",2],
+  ["I check how joins affect row counts at work. In StockPulse, PostgreSQL keeps normalized evidence tied to its source.",1],
+  ["I reconcile Power BI measures at Brentwood. For my game sales dashboard I used Dash and Plotly to explore cohorts.",1],
+  ["I automate data preparation with Python and build typed research workflows with TypeScript.",2],
+  ["In Prooflane, Gemini proposes checks from a brief. A person reviews them before a deterministic comparison."],
+  ["I use versioned changes and recorded dbt checks to make a proposed repair reviewable."],
 ];

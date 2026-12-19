@@ -84,14 +84,18 @@ if ("IntersectionObserver" in window) {
     },
     { rootMargin: "250px" },
   );
-  for (const demo of demos) observer.observe(demo);
+  for (const demo of demos) {
+    // A direct link can receive keyboard input before the first intersection callback.
+    if (location.hash === "#demo" && demo.closest("#demo")) initializeDemo(demo);
+    else observer.observe(demo);
+  }
 } else for (const demo of demos) initializeDemo(demo);
 
 const mode = document.querySelector(".theme");
 function syncTheme() {
   const dark = document.documentElement.dataset.mode === "dark";
   document.querySelector('meta[name="theme-color"]').content = dark
-    ? "#10131b"
+    ? "#05070d"
     : "#fbfcfe";
   mode.setAttribute(
     "aria-label",
@@ -117,6 +121,18 @@ function pressed(group, target) {
 }
 const graph = document.querySelector(".trace");
 if (graph) {
+  const compare = graph.querySelector(".compare");
+  compare.hidden=false;
+  function inspect(order){
+    pressed(compare,order);
+    compare.querySelector("output").textContent=order.dataset.result;
+    compare.dataset.match=order.dataset.match;
+  }
+  inspect(compare.querySelector('[aria-pressed="true"]'));
+  compare.addEventListener('click',event=>{
+    const order=event.target.closest("button");
+    if(order)inspect(order);
+  });
   const controls = graph.querySelector(".toggle");
   controls.hidden = false;
   controls.addEventListener("click", (event) => {
@@ -127,19 +143,30 @@ if (graph) {
   });
 }
 const navLinks = [...document.querySelectorAll(".desktop-nav a")];
+if (document.body.classList.contains("case-page")) navLinks.find(link=>link.hash==="#projects").setAttribute("aria-current","location");
 let scrollQueued = false;
 function updateReading() {
+  document.documentElement.classList.toggle("scrolled",scrollY>18);
+  const links=document.querySelectorAll(".career a");
+  let active=links[0];
+  for(const link of links)
+    if(document.querySelector(link.hash).getBoundingClientRect().top<innerHeight*.48)active=link;
+  for(const link of links){
+    if(link===active)link.setAttribute("aria-current","step");
+    else link.removeAttribute("aria-current");
+  }
   scrollQueued = false;
   if (!document.body.classList.contains("case-page")) {
     let current = "hero";
-    for (const id of ["hero", "projects", "experience", "about", "contact"])
+    for (const id of ["hero", "projects", "experience", "skills", "about", "github", "contact"])
       if (
         document.getElementById(id)?.getBoundingClientRect().top <
         innerHeight * 0.45
       )
         current = id;
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = "contact";
     for (const link of navLinks) {
-      if (link.hash === `#${current}`)
+      if (link.hash === `#${current}` || (current === "github" && link.hash === "#projects"))
         link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     }
@@ -156,3 +183,5 @@ addEventListener("resize", queueReading);
 addEventListener("pageshow", queueReading);
 updateReading();
 initializeMotion();
+import { initializeControls } from "./controls.mjs";
+initializeControls();
