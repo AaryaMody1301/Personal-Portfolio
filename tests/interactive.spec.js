@@ -272,10 +272,19 @@ test("inspect order IDs, scrub the holdout and select a sales region",async ({pa
   await orders.getByText("ord_101",{exact:true}).click();
   await expect(orders.locator("output")).toContainText("IDs match");
   await page.goto("/projects/sales-forecasting/#demo");
-  const range=page.locator(".week-slider");
+  const forecast=await ready(page,"sales-forecasting");
+  const range=forecast.locator(".week-slider");
+  await expect(range).toBeVisible();
   await range.press("End");
+  await expect(range).toHaveValue("31");
   await expect(page.locator(".week-reading")).toContainText("2015-07-26");
   await page.goto("/projects/video-game-sales-dashboard/#demo");
-  await page.getByRole("button",{name:"Inspect Japan"}).click();
+  const dashboard=await ready(page,"video-game-sales-dashboard");
+  const japan=dashboard.getByRole("button",{name:"Inspect Japan"});
+  // Move the offscreen marker clear of the sticky header before testing a real pointer click.
+  await japan.evaluate(button=>button.scrollIntoView({block:"center",behavior:"instant"}));
+  await expect(japan).toBeInViewport({ratio:0.95});
+  await japan.click();
+  await expect(japan).toHaveAttribute("aria-pressed","true");
   await expect(page.locator(".regional-lead")).toContainText("Japan");
 });

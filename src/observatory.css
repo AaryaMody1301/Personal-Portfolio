@@ -52,7 +52,7 @@ body {overflow-wrap:break-word}
 .month {font-size:14px}
 .repo-grid p {font-size:15px;margin-top:14px}
 .email {transition:translate .2s ease-out}
-@keyframes enter { from {opacity:.68;translate:0 5px} }
+@keyframes enter { from {translate:0 5px} }
 [data-motion=full] .case-intro,[data-motion=full] .palette[open] {animation:enter .24s ease-out}
 .history {overflow:auto}
 .history button {min-width:24px}

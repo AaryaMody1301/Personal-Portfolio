@@ -84,7 +84,11 @@ if ("IntersectionObserver" in window) {
     },
     { rootMargin: "250px" },
   );
-  for (const demo of demos) observer.observe(demo);
+  for (const demo of demos) {
+    // A direct link can receive keyboard input before the first intersection callback.
+    if (location.hash === "#demo" && demo.closest("#demo")) initializeDemo(demo);
+    else observer.observe(demo);
+  }
 } else for (const demo of demos) initializeDemo(demo);
 
 const mode = document.querySelector(".theme");
