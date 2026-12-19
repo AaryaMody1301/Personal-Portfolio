@@ -74,15 +74,13 @@ for (const project of [null, ...caseProjects]) {
  ${outlinedText(project ? "selected" : "positioning", 150, 65, project ? 324 : 369, "#75baff")}
  ${lines.map(([key, width], i) => outlinedText(key, 60, project ? (lines.length === 2 ? 226 + i * 89 : 258) : 163 + i * 145, width)).join("")}
  <path d="M60 516H1140" stroke="#323d58"/>${outlinedText("domain", 60, 550, 174, "#afbedb")}${project ? outlinedText("wordmark", 986, 545, 154) : ""}</svg>`;
-  const art = project && `projects/${project.slug}.svg`;
+  const art = project && `projects/${project.slug}.webp`;
   const image = project ? await sharp(`assets/images/${art}`)
     .resize(555).png().toBuffer() :
-    await sharp({ create: {width:810,height:900,channels:4,background:"#05070d"} })
-      .composite([3,2,1,0].map(i=>({input:`assets/images/plane-${i}.webp`,left:0,top:150*i})))
-      .png().toBuffer().then(image=>sharp(image).resize(545).png().toBuffer());
+    await sharp("assets/images/cosmos.webp").resize(690).png().toBuffer();
   const jpg = await sharp(Buffer.from(svg))
     .composite([
-      { input: image, top: project ? 139 : 14, left: project ? 585 : 565 },
+      { input: image, top: project ? 139 : 56, left: project ? 585 : 498 },
     ])
     .jpeg({ quality: 88, mozjpeg: true })
     .toBuffer();

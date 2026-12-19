@@ -1,4 +1,4 @@
-import { disciplines } from "./content.mjs";
+
 const one = (selector,parent=document) => parent.querySelector(selector);
 const all = (selector,parent=document) => [...parent.querySelectorAll(selector)];
 const motion = () => document.documentElement.dataset.motion === "full";
@@ -54,72 +54,80 @@ function navigation() {
   });
 }
 
-function camera(scope) {
-  const buttons=all('button',scope),planes=all('.plane',scope);
-  buttons.forEach(button=>button.disabled=false);
-  function select(index) {
-    buttons.forEach((button,i)=>{
-      button.setAttribute('aria-expanded',i===index);
-      button.nextElementSibling.hidden=i!==index;
-      planes[i].classList.toggle('lit',i===index);
+function camera(scope){
+  const nodes=all(".node",scope);
+  const steps=one(".step-controls",scope);
+  const canvas=one("canvas",scope);
+  let current=0,started=false,near=false;
+  function pick(index){
+    const previous=current;
+    current=(index+nodes.length)%nodes.length;
+    nodes.forEach((button,i)=>{
+      button.setAttribute("aria-pressed",current===i);
+      one("#stage-"+i,scope).hidden=current!==i;
     });
+    scope.dispatchEvent(new CustomEvent("stage",{detail:(current-previous+9)%6-3}));
   }
-  scope.addEventListener('click',event=>{
-    let index=buttons.indexOf(event.target);
-    if(index<0){
-      const box=scope.getBoundingClientRect();
-      index=Math.round(((event.clientY-box.top)/box.height-.21)/.184);
+  nodes.forEach((button,i)=>{
+    button.disabled=false;
+    button.addEventListener("click",()=>pick(i));
+    button.addEventListener("keydown",event=>{
+      if(!["ArrowRight","ArrowLeft"].includes(event.key))return;
+      event.preventDefault();
+      pick(i+(event.key==="ArrowRight"?1:-1));
+      nodes[current].focus({preventScroll:true});
+    });
+  });
+  steps.hidden=false;
+  all("button",steps).forEach((button,i)=>button.addEventListener("click",()=>pick(current+(i?1:-1))));
+  async function load(){
+    if(!motion()||started||!near||document.hidden)return;
+    started=true;
+    try{
+      const {start}=await import(canvas.dataset.module);
+      start(canvas);
+    }catch{
+      // The first frame and stage controls also work on a failed module request.
+      canvas.classList.remove("live");
     }
-    select(buttons[index]?.getAttribute("aria-expanded")==="false"?index:-1);
-  });
-  scope.addEventListener('keydown',event=>{if(event.key==='Escape')select(-1)});
-  let visible=false,frame,x=0,y=0;
-  function paint(){
-    frame=0;
-    if(!motion()||!visible||document.hidden)return;
-    scope.style.setProperty('--rx', (y*-8+Math.min(scrollY/65,9))+'deg');
-    scope.style.setProperty('--ry', x*12+'deg');
-    scope.style.setProperty('--x', (50+x*32)+'%');
   }
-  function schedule(){
-    if(visible&&!frame&&motion()) frame=requestAnimationFrame(paint);
-  }
-  function sync(){
-    scope.classList.toggle('running',visible&&!document.hidden&&motion());
-    if(!motion())scope.removeAttribute('style');
-    schedule();
-  }
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(scope);
-  document.addEventListener('visibilitychange',sync);
-  new MutationObserver(sync).observe(document.documentElement,{attributeFilter:['data-motion']});
-  window.addEventListener('scroll',schedule,{passive:true});
-  scope.addEventListener('pointermove',event=>{
-    const box=scope.getBoundingClientRect();
-    x=(event.clientX-box.left)/box.width-.5;
-    y=(event.clientY-box.top)/box.height-.5;
-    schedule();
-  });
-  scope.addEventListener('pointerleave',()=>{x=y=0;schedule()});
+  const schedule=()=>window.requestIdleCallback?requestIdleCallback(load,{timeout:850}):setTimeout(load,100);
+  new IntersectionObserver(([entry])=>{near=entry.isIntersecting;if(near)schedule()}).observe(scope);
+  new MutationObserver(schedule).observe(document.documentElement,{attributeFilter:["data-motion"]});
+  document.addEventListener("visibilitychange",schedule);
 }
 
 function explorer(){
   const network=one('.network');
   network.hidden=false;
-  if(!matchMedia('(max-width:660px)').matches)network.nextElementSibling.open=false;
+  network.nextElementSibling.open=false;
   const choose=(button,i)=>{
     all('button',network).forEach(b=>b.setAttribute('aria-pressed',b===button));
     all('path',network).forEach((path,j)=>path.classList.toggle('active',i===j));
-    for(const link of all('a',network))link.classList.toggle('active',link.pathname.endsWith('/'+button.dataset.target+'/'));
-    one('output',network).textContent=disciplines[i][1]+' → '+one('a.active',network).textContent;
+    all('.skill-detail>div',network).forEach((panel,j)=>{
+      panel.hidden=j!==i;
+      one('a',panel).classList.toggle('active',j===i);
+    });
   };
   all('button',network).forEach((button,i)=>button.addEventListener('click',()=>choose(button,i)));
   choose(one('button',network),0);
-  const filter=one('.repos select');
-  filter.parentElement.hidden=false;
-  filter.addEventListener('change',()=>{
-    for(const row of all('[data-stack]'))row.hidden=!!filter.value&&!row.dataset.stack.split('|').includes(filter.value);
-    one('.repos div').scrollTop=0;
-  });
+  const filter=one('.repos select'), search=one('.repos input'), rows=all('[data-stack]');
+  const found=one('.found'), results=one('.results');
+  one('.repo-filters').hidden=found.hidden=false;
+  function apply(){
+    const query=search.value.toLowerCase().trim();
+    let count=0;
+    for(const row of rows){
+      const matches=!filter.value||row.dataset.stack.split('|').includes(filter.value);
+      row.hidden=!matches||!row.textContent.toLowerCase().includes(query);
+      if(!row.hidden)count++;
+    }
+    results.scrollTop=0;
+    found.textContent=count?count+" of "+rows.length+" repositories":"No matches. Clear your search or choose another technology.";
+  }
+  apply();
+  search.addEventListener("input",apply);
+  filter.addEventListener("change",apply);
   for(const bar of all('.history button')){
     const show=()=>one('.month').textContent=bar.getAttribute('aria-label');
     for(const type of ['pointerenter','focus','click'])bar.addEventListener(type,show);

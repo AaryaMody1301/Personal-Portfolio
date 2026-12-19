@@ -117,6 +117,18 @@ function pressed(group, target) {
 }
 const graph = document.querySelector(".trace");
 if (graph) {
+  const compare = graph.querySelector(".compare");
+  compare.hidden=false;
+  function inspect(order){
+    pressed(compare,order);
+    compare.querySelector("output").textContent=order.dataset.result;
+    compare.dataset.match=order.dataset.match;
+  }
+  inspect(compare.querySelector('[aria-pressed="true"]'));
+  compare.addEventListener('click',event=>{
+    const order=event.target.closest("button");
+    if(order)inspect(order);
+  });
   const controls = graph.querySelector(".toggle");
   controls.hidden = false;
   controls.addEventListener("click", (event) => {
@@ -130,6 +142,15 @@ const navLinks = [...document.querySelectorAll(".desktop-nav a")];
 if (document.body.classList.contains("case-page")) navLinks.find(link=>link.hash==="#projects").setAttribute("aria-current","location");
 let scrollQueued = false;
 function updateReading() {
+  document.documentElement.classList.toggle("scrolled",scrollY>18);
+  const links=document.querySelectorAll(".career a");
+  let active=links[0];
+  for(const link of links)
+    if(document.querySelector(link.hash).getBoundingClientRect().top<innerHeight*.48)active=link;
+  for(const link of links){
+    if(link===active)link.setAttribute("aria-current","step");
+    else link.removeAttribute("aria-current");
+  }
   scrollQueued = false;
   if (!document.body.classList.contains("case-page")) {
     let current = "hero";

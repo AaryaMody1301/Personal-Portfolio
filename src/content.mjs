@@ -146,10 +146,12 @@ export const experience=[
 ];
 
 export const stages = [
-  ["Reporting", "Reconcile Power BI measures with the validated tables."],
-  ["Validation", "Check unique keys, join counts and totals against the source."],
-  ["Transformation", "Use SQL and PySpark to deduplicate records and join related events."],
-  ["Ingestion", "Bring ERP records into Databricks and track incoming changes."],
+  ["Ingestion", "Capture new orders and changes from the ERP."],
+  ["Storage", "Keep a replayable history in Databricks."],
+  ["Transformation", "Deduplicate and join records with SQL and PySpark."],
+  ["Validation", "Reconcile order IDs and totals with the source."],
+  ["Analytics", "Calculate measures from the validated records."],
+  ["Visualization", "Trace a Power BI result back to individual orders."],
 ];
 export const disciplines = [
   ["Data engineering", "Databricks · PySpark · dbt", "driftdoctor"],
@@ -162,3 +164,13 @@ export const disciplines = [
 ];
 // git log 183ee02 --author=Aarya --no-merges --pretty=%as, grouped by month.
 export const activity = [10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,34,33,0,8];
+
+export const skillNotes = [
+  ["At Brentwood I integrate ERP records with SQL and PySpark in Databricks. My dbt project explores what happens when an upstream model changes.",1],
+  ["I built sales forecasts at IITS. In my vehicle price study, I compare models on the same chronological holdouts.",2],
+  ["I check how joins affect row counts at work. In StockPulse, PostgreSQL keeps normalized evidence tied to its source.",1],
+  ["I reconcile Power BI measures at Brentwood. For my game sales dashboard I used Dash and Plotly to explore cohorts.",1],
+  ["I automate data preparation with Python and build typed research workflows with TypeScript.",2],
+  ["In Prooflane, Gemini proposes checks from a brief. A person reviews them before a deterministic comparison."],
+  ["I use versioned changes and recorded dbt checks to make a proposed repair reviewable."],
+];

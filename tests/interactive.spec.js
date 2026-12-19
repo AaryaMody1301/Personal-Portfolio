@@ -202,7 +202,7 @@ test("desktop and small-screen opening frames show the full interactive pipeline
     await page.evaluate(() => document.fonts.ready);
     expect(
       await page
-        .locator(".scope button:last-of-type")
+        .locator(".scope .step-controls button:last-of-type")
         .evaluate((el) => el.getBoundingClientRect().bottom + scrollY),
     ).toBeLessThanOrEqual(844);
     if (width === 390)
@@ -230,7 +230,7 @@ test("pipeline, palette, skills, activity and technology filters",async ({page})
   await page.getByRole("button",{name:"Transformation"}).click();
   await expect(page.locator("#stage-2")).toContainText("PySpark");
   await page.keyboard.press("Control+k");
-  const input=page.getByRole("searchbox");
+  const input=page.getByRole("searchbox",{name:"Search sections and projects"});
   await input.fill("skills");
   await input.press("Enter");
   await expect(page).toHaveURL(/#skills$/);
@@ -240,4 +240,42 @@ test("pipeline, palette, skills, activity and technology filters",async ({page})
   await expect(page.locator(".repos a:visible")).toHaveCount(3);
   await page.locator(".history button").last().click();
   await expect(page.locator(".month")).toContainText("Dec 2026 · 8 commits");
+});
+
+test("orbit controls still work without WebGL and honor reduced motion",async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.addInitScript(()=>{
+    Object.defineProperty(HTMLCanvasElement.prototype,"transferControlToOffscreen",{value:undefined});
+    const context=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args){
+      return type.startsWith('webgl') ? null : context.call(this,type,...args);
+    };
+  });
+  await page.goto("/");
+  await expect(page.locator(".node")).toHaveCount(6);
+  await expect(page.locator(".still")).toBeVisible();
+  await page.locator(".node").first().press("ArrowLeft");
+  await expect(page.locator("#stage-5")).toContainText("Power BI");
+  await page.getByRole("button",{name:"Next stage"}).click();
+  await expect(page.locator("#stage-0")).toBeVisible();
+  await page.getByLabel("Motion preference").selectOption("full");
+  await page.locator(".scope").scrollIntoViewIfNeeded();
+  await expect(page.locator(".still")).toBeVisible();
+  await page.getByRole("searchbox",{name:"Search repositories"}).fill("DriftDoctor");
+  await expect(page.locator(".repos a:visible")).toHaveCount(1);
+});
+
+test("inspect order IDs, scrub the holdout and select a sales region",async ({page})=>{
+  await page.goto("/projects/prooflane/");
+  const orders=page.locator(".compare");
+  await expect(orders.locator("output")).toContainText("ID mismatch");
+  await orders.getByText("ord_101",{exact:true}).click();
+  await expect(orders.locator("output")).toContainText("IDs match");
+  await page.goto("/projects/sales-forecasting/#demo");
+  const range=page.locator(".week-slider");
+  await range.press("End");
+  await expect(page.locator(".week-reading")).toContainText("2015-07-26");
+  await page.goto("/projects/video-game-sales-dashboard/#demo");
+  await page.getByRole("button",{name:"Inspect Japan"}).click();
+  await expect(page.locator(".regional-lead")).toContainText("Japan");
 });

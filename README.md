@@ -1,6 +1,6 @@
 # Aarya Mody — Data Analytics & Engineering
 
-Data Observatory is a static portfolio for data analytics and engineering. Explore a four-stage pipeline, five interactive case studies, twelve additional projects, a career timeline and a skills network. The command palette opens with Ctrl/Cmd + K. Theme and motion preferences are local to the visitor’s browser.
+Data Universe is Aarya Mody’s static portfolio for data analytics and engineering. Explore a six-stage interactive globe, five interactive case studies, twelve additional projects, a career timeline and a skills network. The command palette opens with Ctrl/Cmd + K. Theme and motion preferences are local to the visitor’s browser.
 
 [Website](https://aaryamody.app/) · [Resume](assets/docs/AaryaMody_Resume.pdf) · [Design](DESIGN.md) · [Sources](docs/content-sources.md) · [Deployment](docs/hostinger-deploy.md)
 
@@ -8,7 +8,7 @@ Data Observatory is a static portfolio for data analytics and engineering. Explo
 
 Use Node.js 24 and npm. Run `npm ci`, then `npm run serve`, and open http://127.0.0.1:4173/. The serve command builds before starting the local server. Rebuild and refresh after source edits.
 
-The canonical profile/projects live in `src/content.mjs`; shared markup in `src/render.mjs`; pipeline, skills and repository views in `src/observatory.mjs`; styles in `src/styles.css` and `src/observatory.css`; controls and motion in `src/controls.mjs`, `src/main.mjs`, `src/demos.mjs` and `src/motion.mjs`. `src/demo-state.mjs` contains calculations shared by initial HTML and browser updates. `src/routes.mjs` preserves legacy destinations.
+Edit profile and project data in `src/content.mjs`. Page templates are in `src/render.mjs` and `src/observatory.mjs`. The globe renderer lives in `src/cosmos.mjs`. Global, component and layout styles live in `src/styles.css`, `src/observatory.css` and `src/universe.css`. For interactions, see `src/controls.mjs`, `src/main.mjs`, `src/demos.mjs` and `src/motion.mjs`. The initial HTML and browser controls share calculations in `src/demo-state.mjs`. Legacy destinations live in `src/routes.mjs`.
 
 The build generates the homepage, case-study directory indexes, the sitemap, versioned assets and manifest version 2. It also generates logo exports, favicon formats, social previews, and third-party notices from canonical vectors and bundled font outlines. Include generated pages and assets with source changes. Edit the unversioned sources to regenerate hashed files.
 
@@ -34,7 +34,7 @@ Install browsers once with `npx playwright install --with-deps chrome firefox we
 | `npm run test:release` | Fixture calculations/checksums, favicon decoding, corruption/MIME/route/rollback regressions |
 | `npm run test:ci` | Seven browser/device configurations, interactions, accessibility and fallbacks |
 | `npm test` | Browser checks plus reviewed Linux Chromium visual baselines |
-| `npm run preview:capture` | All public pages at 320, 390, 768, 1024 and 1440 CSS pixels, plus demo states |
+| `npm run preview:capture` | All public pages at 320, 360, 390, 430, 768, 1024, 1440 and 1920 CSS pixels, plus demo states |
 | `npm run audit:preview` | Dedicated preview; three Lighthouse samples per page and form factor |
 | `npm run links:check` | Resources, fragments, contacts, documentation and external destinations |
 | `npm run navigation:check` | Fresh contexts, initial HTTP status and expected destinations |

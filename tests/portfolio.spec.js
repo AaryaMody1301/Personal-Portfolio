@@ -319,7 +319,7 @@ test("responsive pages, landscape and 200 percent reflow layout", async ({
   );
   // This sweep performs several dozen cold navigations across six routes.
   test.setTimeout(90000);
-  for (const width of [320, 390, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 844 });
     for (const route of routes) {
       await page.goto(route);

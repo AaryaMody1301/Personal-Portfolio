@@ -49,6 +49,10 @@ const aliases = (p) =>
   (p.aliases || [])
     .map((id) => `<span class="anchor-alias" id="${id}"></span>`)
     .join("");
+const projectArt = (p,hero=false) => {
+  const base=`/assets/images/projects/${p.slug}`;
+  return `<picture><source media="(max-width: 760px)" srcset="${base}-compact.webp"><img ${hero?'fetchpriority="high"':'loading="lazy"'} src="${base}.webp" alt="" width="1350" height="825"></picture>`;
+};
 const projectURL = (p) => `/projects/${p.slug}/`;
 const sourceURL = (p, file) =>
   `${p.repo}/blob/${p.sourceRef || p.branch || "main"}/${file}`;
@@ -67,7 +71,7 @@ const header = `<a href="#main-content" class="skip">Skip to content</a>
 <div>${nav}<a href="/#github">GitHub repositories</a>
 ${caseProjects.map(p=>`<a href="${projectURL(p)}">${p.title}</a>`).join("")}
 ${resume}<a href="mailto:${site.email}">Email Aarya</a></div><p hidden>No matches</p></dialog>`;
-const footer = `<footer id="contact"><div class="wrap"><div class="contact-top"><div><h2>Get in touch</h2><a class="email" href="mailto:${site.email}">${site.email} ${arrow}</a><div class="copy"><button hidden class="copy-button" data-copy-email type="button"><span data-icon="copy" aria-hidden="true"></span> Copy email</button></div><div class="copy-feedback" id="copy-feedback" hidden><p role="status" id="copy-status"></p><label id="copy-fallback" hidden>Email address<input readonly value="${site.email}" aria-label="Email address to select and copy"></label><button type="button" id="copy-dismiss">Dismiss</button></div></div><div class="social"><a href="${site.github}">GitHub ${arrow}</a><a href="${site.linkedin}">LinkedIn ${arrow}</a><a href="tel:${site.phone}">+91 80003 34499</a>${resume}</div></div><div class="colophon"><span>© Aarya Mody 2026</span><label class="motion-control" hidden><span>Motion</span><select aria-label="Motion preference"><option value="system">System</option><option value="full">Full</option><option value="reduced">Reduced</option></select></label><a href="/assets/licenses/THIRD-PARTY-NOTICES.txt">Credits</a><a href="#top">Back to top ↑</a></div></div></footer>`;
+const footer = `<footer id="contact"><div class="wrap"><div class="signature" aria-hidden="true">${mark}</div><div class="contact-top"><div><h2>Let’s talk<span>.</span></h2><a class="email" href="mailto:${site.email}">${site.email} ${arrow}</a><div class="copy"><button hidden class="copy-button" data-copy-email type="button"><span data-icon="copy" aria-hidden="true"></span> Copy email</button></div><div class="copy-feedback" id="copy-feedback" hidden><p role="status" id="copy-status"></p><label id="copy-fallback" hidden>Email address<input readonly value="${site.email}" aria-label="Email address to select and copy"></label><button type="button" id="copy-dismiss">Dismiss</button></div></div><div class="social"><a href="${site.github}">GitHub ${arrow}</a><a href="${site.linkedin}">LinkedIn ${arrow}</a><a href="tel:${site.phone}">+91 80003 34499</a>${resume}</div></div><div class="colophon"><span>© Aarya Mody 2026</span><label class="motion-control" hidden><span>Motion</span><select aria-label="Motion preference"><option value="system">System</option><option value="full">Full</option><option value="reduced">Reduced</option></select></label><a href="/assets/licenses/THIRD-PARTY-NOTICES.txt">Credits</a><a href="#top">Back to top ↑</a></div></div></footer>`;
 function layout({ title, description, path = "/", body, project }) {
   if (!project)
     body = '<span class="anchor-alias" id="reading-content"></span>' + body;
@@ -131,13 +135,20 @@ const graph = `<figure class="trace" data-check="ids"><div class="plot">
 <img class="threads all" src="/assets/images/trace-totals.svg" loading="lazy" alt="" width="900" height="510"><img class="threads difference" src="/assets/images/trace-ids.svg" loading="lazy" alt="" width="900" height="510">
 <div class="id-tag lefttag" aria-hidden="true">${a.orderId}</div><div class="id-tag righttag" aria-hidden="true">${b.orderId}</div>
 </div>
-<figcaption><div class="plot-caption"><a class="micro plot-link" href="/projects/prooflane/">Prooflane · Synthetic orders ↗</a><div aria-live="polite" aria-atomic="true" class="message"><span class="mismatch">One ID changed. Both totals are ${total(prooflane.sourceRows)}.<span class="sr"> The source has ${a.orderId}. The delivery has ${b.orderId}.</span></span><span class="matching">The totals match. Try checking the order IDs.</span></div></div><div class="toggle" aria-label="Compare files by" role="group" hidden><button type="button" data-tab="total" aria-pressed="false">Totals</button><button type="button" data-tab="ids" aria-pressed="true">Order IDs</button></div></figcaption></figure>`;
+<figcaption><div class="plot-caption"><a class="micro plot-link" href="/projects/prooflane/">Prooflane · Synthetic orders</a><div aria-live="polite" aria-atomic="true" class="message"><span class="mismatch">One ID changed. Both totals are ${total(prooflane.sourceRows)}.<span class="sr"> The source has ${a.orderId}. The delivery has ${b.orderId}.</span></span><span class="matching">The totals match. Try checking the order IDs.</span></div></div><div class="toggle" aria-label="Compare files by" role="group" hidden><button type="button" data-tab="total" aria-pressed="false">Totals</button><button type="button" data-tab="ids" aria-pressed="true">Order IDs</button></div></figcaption>
+<div class="compare" hidden><b>Inspect a source order</b>
+<div role="group" aria-label="Synthetic source orders">
+${prooflane.sourceRows.map((row,i)=>{
+ const delivered=prooflane.deliveredRows[i];
+ const same=row.orderId===delivered.orderId;
+ return `<button aria-pressed="${i===changed}" data-match="${same}" data-result="${row.orderId} → ${delivered.orderId} · ${format(row.revenueCents)} · ${same?'IDs match':'ID mismatch. Hold for review.'}">${row.orderId}</button>`;
+}).join("")}</div><output></output></div></figure>`;
 function homepage() {
   const work = caseProjects.map((p,i)=>`
   <article id="${p.id}" class="project project-card">${aliases(p)}
     <a href="${projectURL(p)}">
-      <div class="cover"><img loading="lazy" src="/assets/images/projects/${p.slug}.svg" alt="" width="660" height="400"></div>
-      <div class="brief"><span class="micro">0${i+1} / ${summaries[p.slug][0]}</span>
+      <div class="cover">${projectArt(p)}</div>
+      <div class="brief"><span class="micro">0${i+1} &nbsp; / &nbsp; ${summaries[p.slug][0]}</span>
       <div class="heading"><h3>${p.title}</h3>${arrow}</div><p>${esc(summaries[p.slug][1])}</p>
       <small>${esc(p.stack.join(" · "))}</small></div>
     </a>
@@ -157,28 +168,30 @@ ${p.proofLinks?.length ? `<div class="source-links">${p.proofLinks.map(([label, 
     .join("");
   const jobs = experience
     .map(
-      (job) =>
-        `<article class="job"><div class="dates">${job.dates}</div><div><h3>${job.title}</h3><div class="workplace">${job.company}</div><p>${esc(job.summary)}</p><details class="example"><summary>Responsibilities</summary><ul>${job.bullets.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>${job.example ? `<details class="example"><summary>How I checked an order replay</summary><p>To check that archived and current events produced the same total, I built a replay in Databricks and compared it with an independent calculation in a dry run and a sandbox.</p><p class="micro">Illustrative amounts · Synthetic events</p><ol>${job.example.events.map((row) => `<li><span>${row[0]}</span><b>${row[1]}</b></li>`).join("")}<li><span>Replay and reference agree</span><b>$125</b></li></ol></details>` : ""}</div></article>`,
+      (job,i) =>
+        `<article class="job" id="role-${i+1}"><div class="dates">${job.dates}</div><div><h3>${job.title}</h3><div class="workplace">${job.company}</div>
+<div class="process">${[["ERP","Databricks","Power BI"],["ERP + CRM","Python + SQL","Forecasts"],["Cleaning","Validation","Mapping"]][i].join(" &nbsp;→&nbsp; ")}</div><p>${esc(job.summary)}</p><details class="example"><summary>Responsibilities</summary><ul>${job.bullets.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>${job.example ? `<details class="example"><summary>How I checked an order replay</summary><p>To check that archived and current events produced the same total, I built a replay in Databricks and compared it with an independent calculation in a dry run and a sandbox.</p><p class="micro">Illustrative amounts · Synthetic events</p><ol>${job.example.events.map((row) => `<li><span>${row[0]}</span><b>${row[1]}</b></li>`).join("")}<li><span>Replay and reference agree</span><b>$125</b></li></ol></details>` : ""}</div></article>`,
     )
     .join("");
   const body = `
 <section class="hero wrap" id="hero"><div class="intro">
-<div class="eyebrow"><span></span>Data Observatory</div>
-<h1>Aarya Mody</h1>
+<span class="place">${icon('<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>')} Surat, IN <time></time></span>
+<h1>Aarya <span>Mody</span></h1>
 <div class="position">Data Analyst <span>&amp;</span> Analytics Engineer</div>
-<p>I build Databricks pipelines and trace Power BI reports back to their source at <strong>Brentwood Industries.</strong></p>
+<p>I build Databricks pipelines at <strong>Brentwood Industries</strong> and trace Power BI reports back to the source.</p>
 <div class="actions"><a class="primary" href="#projects">Selected work ${down}</a>${resume}</div>
 <div class="channels"><a href="${site.github}" aria-label="GitHub profile">${icon('<path d="M9 22v-3.5c-3.5 1-4-1.5-5-2M15 22v-4c0-1-.2-1.5-.7-2 3.4-.4 6.1-1.6 6.1-6.4 0-1.4-.5-2.6-1.4-3.5.3-1 .4-2.1-.2-3.7-1.7-.3-3.7 1-4.2 1.3a12 12 0 0 0-5.5 0c-.5-.3-2.6-1.6-4.2-1.3-.6 1.6-.5 2.7-.2 3.7a5.1 5.1 0 0 0-1.4 3.5c0 4.8 2.7 6 6.1 6.4-.5.5-.7 1.1-.7 2v4"/>')}</a>
 <a href="${site.linkedin}" aria-label="LinkedIn profile">${icon('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 10v7m0-10v.1M11 17v-7m0 3a3 3 0 0 1 6 0v4"/>')}</a>
 <a href="mailto:${site.email}" aria-label="Email me">${icon('<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>')}</a>
-<span class="place">${icon('<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>')} Surat, IN <time></time></span></div>
-</div>${pipeline()}</section>
+</div>
+</div>${pipeline()}<a href="#projects" class="scroll-hint">${down} Scroll to explore</a></section>
 <section id="projects" class="wrap ruled"><div class="section-title"><h2>Selected work</h2><a class="textlink" href="#github">Explore GitHub ${arrow}</a></div>
 <div class="features">${work}</div>
 <span id="more-projects"></span><details id="archive" open><summary>Explore ${archive.length} more projects</summary><ul>${more}</ul></details></section>
-<section id="experience" class="wrap ruled split"><h2>Experience</h2><div>${jobs}</div></section>
+<section id="experience" class="wrap ruled split"><div class="career"><h2>Experience</h2>
+  <nav aria-label="Career timeline">${experience.map((job,i)=>`<a href="#role-${i+1}"><small>${job.dates.split(" — ")[0]}</small>${job.title}</a>`).join("")}</nav></div><div class="milestones">${jobs}</div></section>
 ${skills()}
-<section id="about" class="wrap ruled split"><h2>About me</h2><div class="about"><picture><source srcset="/assets/images/portrait-small.webp" media="(max-width: 600px)"><img src="/assets/images/portrait.webp" alt="Aarya Mody" width="1100" height="1467" loading="lazy"></picture><div><p>I'm based in Surat, India. I started out cleaning data and documenting how fields moved between systems. Today I work on the pipelines behind the reports.</p><p>One question connects my projects. If a number changes, which record, join or business rule explains it? My side projects explore ways to make those answers easier to check.</p><p class="edu">B.Sc. in Information Technology<br>Parul University, Gujarat · 2023</p>
+<section id="about" class="wrap ruled"><div class="about"><picture><source srcset="/assets/images/portrait-small.webp" media="(max-width: 600px)"><img src="/assets/images/portrait.webp" alt="Aarya Mody" width="1100" height="1467" loading="lazy"></picture><div><h2>About me</h2><p>I'm based in Surat, India. I started out cleaning data and documenting how fields moved between systems. Today I work on the pipelines behind the reports.</p><p>I like to start with a single number. If it changes, which record, join or business rule explains it? My side projects explore ways to make those answers easier to check.</p><p class="edu">B.Sc. in Information Technology<br>Parul University, Gujarat · 2023</p>
 <details class="example education"><summary>Education and training</summary><div class="education-grid"><div><h3>B.Sc. in Information Technology</h3><p>Parul University, Gujarat, India<br> 2020–2023 · GPA 8.73 / 10</p><p>As Google Developer Student Club Lead, I organized a technology hackathon.</p><p>English C2 and German A2 (self-assessed). Hindi and Gujarati (native).</p></div><div><h3>Selected professional development</h3><ul><li>Regression Analysis Fundamentals — LinkedIn Learning, Apr 2026</li><li>ETL in Python and SQL — LinkedIn Learning, Aug 2025</li><li>Data Visualization for Data Analysts and Analytics — LinkedIn Learning, Aug 2025</li><li>PL-300 Cert Prep by Microsoft Press — LinkedIn Learning, Apr 2025, exam-preparation course</li><li>SQL for Data Analysis — Luke Barousse, Mar 2025</li></ul></div></div></details>
 </div></div></section>${repositories()}`;
   return layout({
@@ -230,17 +243,18 @@ function caseStudy(p) {
     ? `<article class="repair-evidence"><p class="micro">Published synthetic repair evidence</p><h3>${esc(repair.title)}</h3><p>${esc(repair.context)}</p><div class="repair-sql"><p>Before</p><pre><code>${esc(repair.before)}</code></pre><p>After</p><pre><code>${esc(repair.after)}</code></pre></div><ul>${repair.results.map((text) => `<li>${esc(text)}</li>`).join("")}</ul><p class="repair-qualification">${esc(repair.qualification)}</p></article>`
     : "";
 
-  const body = `<div class="wrap case">
+  const body = `<div class="wrap case" data-project="${p.slug}">
  <a class="back" href="/#projects">← Selected work</a>
  <section id="overview" class="case-intro${p.title.length > 13 ? " long-title" : ""}"><div>
- <div class="role">${esc(category)}</div><h1>${esc(p.title)}</h1><p class="case-lead">${esc(question)}</p><p>${esc(answer)}</p>
+ <div class="role">0${caseProjects.indexOf(p)+1} &nbsp;/&nbsp; ${esc(category)}</div><h1>${esc(p.title)}</h1><p class="case-lead">${esc(question)}</p><p>${esc(answer)}</p>
  <div class="case-links"><a class="textlink" href="#demo">${demoLabel} ${down}</a><a class="textlink" href="${p.repo}">View on GitHub ${arrow}</a></div></div>
- <img src="/assets/images/projects/${p.slug}.svg" alt="" width="660" height="400"></section>
+ ${projectArt(p,true)}</section>
+ <nav class="case-index" aria-label="Case study"><a href="#demo">${demoLabel}</a><a href="#approach">Approach</a><a href="#evidence">Evidence</a><a href="#limitations">Scope</a></nav>
  <article class="story">
 ${recording ? orders + graph : ""}
  <section id="demo" aria-labelledby="demo-title"><h2 id="demo-title">${recording ? "Watch the workflow" : demoLabel}</h2>
  ${recording ? recordedDemo(p) : `<p class="prompt">${prompts[p.slug]}</p>${renderDemo(p.slug, fixtures[p.slug], true)}`}</section>
- <section id="approach"><h2>How it works</h2>
+ <section id="approach"><h2>How it works</h2><p>${esc(p.overview)}</p><p class="tech">${esc(p.stack.join(" · "))}</p>
  <ol class="steps">${p.steps.map(([title, text]) => `<li><h3>${esc(title)}</h3><p>${esc(text)}</p></li>`).join("")}</ol>
  <details class="example project-details"><summary>Project details</summary>
  <p id="problem">${esc(p.problem)}</p><p id="contribution">${esc(p.contribution)}</p><p>${esc(p.status)}</p>
@@ -248,7 +262,7 @@ ${recording ? orders + graph : ""}
  <section id="evidence"><h2>What I found</h2>${artifact}
  <ul class="evidence-list">${p.findings.map((text) => `<li>${esc(text)}</li>`).join("")}</ul></section>
  <section id="limitations"><h2>Scope and limitations</h2><p>${esc(p.limitations)}</p></section>
- <h2>Source files</h2><div class="source-links">${fixtureLinks}${p.sources.map(([label, file]) => external(sourceURL(p, file), label)).join("")}</div>
+ <blockquote>${esc(p.lesson)}</blockquote><h2>Source files</h2><div class="source-links">${fixtureLinks}${p.sources.map(([label, file]) => external(sourceURL(p, file), label)).join("")}</div>
  </article><a class="next" href="${projectURL(next)}">Next project <strong>${esc(next.title)} ${right}</strong></a></div>`;
   return layout({
     title: `${p.title} — Aarya Mody`,

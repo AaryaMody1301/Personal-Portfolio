@@ -18,4 +18,4 @@ export function lockupSVG(color = "#4169ff") {
 }
 export const wordmarkSVG = (color = "#4169ff") =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${type.outlines.wordmark.viewBox.join(" ")}"><path fill="${color}" d="${type.outlines.wordmark.path}"/></svg>`;
-export const faviconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="17" fill="#4169ff"/><g transform="translate(7 20)">${monogram("#ffffff")}</g></svg>`;
+export const faviconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="17" fill="#05070d"/><ellipse cx="40" cy="40" rx="39" ry="23" transform="rotate(-28 40 40)" fill="none" stroke="#4169ff" stroke-width="4"/><circle cx="61" cy="11" r="5" fill="#00e5ff"/><g transform="translate(7 20)">${monogram("#ffffff")}</g></svg>`;

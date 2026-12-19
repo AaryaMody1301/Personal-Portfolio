@@ -3,83 +3,53 @@
   "pages": [
     {
       "path": "index.html",
-      "hash": "a8a640c8189a0402796eed425fa6737dd8c0266ccba5ca090a98d02b4ae908cf",
-      "bytes": 80780
+      "hash": "d7f15414a0b79c84b27aa0e45c68f3058a047299e56f0b414f26b2e16c0323ac",
+      "bytes": 94898
     },
     {
       "path": "projects/prooflane/index.html",
-      "hash": "b5cade752451c65787e5860334db06994af9161b1dd42adf75081582683f8dc3",
-      "bytes": 21892
+      "hash": "dc175d31d94ef18c00f162cacebb9373e027719683fead617afd84879f90871a",
+      "bytes": 23416
     },
     {
       "path": "projects/driftdoctor/index.html",
-      "hash": "87ef39065bdf3d97ed00fc852b642e81b90f5712bdf79ceed6b2aaa8b7e8444d",
-      "bytes": 20135
+      "hash": "09a1067f465646332ca667aa942ea908ad4bd2f024263ca9f05bbce3c3b20309",
+      "bytes": 21158
     },
     {
       "path": "projects/stockpulse/index.html",
-      "hash": "28ef5062265df4fbf6b3e9116235806622e6662b27ca67d5b72099a9f2c02c82",
-      "bytes": 22744
+      "hash": "4c1c99327d009d45705e5c9fb6df5dd5b2dee6b6c666f6b4a0b8e67c487e314c",
+      "bytes": 23772
     },
     {
       "path": "projects/sales-forecasting/index.html",
-      "hash": "b6d988495a9fa95b4b61dd7ffd95eddae67e7cc9211d7b6a377842f9e5402e56",
-      "bytes": 27249
+      "hash": "0b038a128be53c24380861f6cf8f288dae612278ae898a452a9eccd9b3c46621",
+      "bytes": 28387
     },
     {
       "path": "projects/video-game-sales-dashboard/index.html",
-      "hash": "5b58bdab874992ae4b1631856762309eb27c730730ab32083eb9c5d00bd776cf",
-      "bytes": 36406
+      "hash": "96b85bc3e771f45b7a72eaf4a6ca54bef76e06ee63bc7f6ef022bd72512110df",
+      "bytes": 37853
     }
   ],
   "assets": [
     {
-      "source": "assets/images/plane-0.webp",
-      "path": "assets/images/plane-0.d70fe8ebc07d.webp",
-      "hash": "d70fe8ebc07d6ed485685f02109ba31a74df681d7b48437596f90f7aa4e9bfd3",
-      "bytes": 94564
+      "source": "assets/js/cosmos.mjs",
+      "path": "assets/js/cosmos.742e86e19af9.mjs",
+      "hash": "742e86e19af904ade7b102d91d1fd810255133d79aa1102c74a03d1f997143f9",
+      "bytes": 7235
     },
     {
-      "source": "assets/images/plane-1.webp",
-      "path": "assets/images/plane-1.1930b43d755b.webp",
-      "hash": "1930b43d755be164bbeccbfd2a0b27ed86534241febaa2972d0f785072d63ec9",
-      "bytes": 90878
+      "source": "assets/images/cosmos.webp",
+      "path": "assets/images/cosmos.364e928fe9a8.webp",
+      "hash": "364e928fe9a827e9131f09d9fffd01584ee8214f7b946edc8138316c16e702ad",
+      "bytes": 297542
     },
     {
-      "source": "assets/images/plane-2.webp",
-      "path": "assets/images/plane-2.db9327db82bc.webp",
-      "hash": "db9327db82bc092f4ab2c08e0cb44d2787835b1648ec33041111533cb4432024",
-      "bytes": 82136
-    },
-    {
-      "source": "assets/images/plane-3.webp",
-      "path": "assets/images/plane-3.f7bb5219306a.webp",
-      "hash": "f7bb5219306aec70c530c1b1d0bc0475f1de5a5047c8241a039dacde10147c07",
-      "bytes": 88626
-    },
-    {
-      "source": "assets/images/plane-0-small.webp",
-      "path": "assets/images/plane-0-small.4497d7b33164.webp",
-      "hash": "4497d7b331646b9b2a9526e7321dd71c59bc940ee4945354c03a30997fedea04",
-      "bytes": 41320
-    },
-    {
-      "source": "assets/images/plane-1-small.webp",
-      "path": "assets/images/plane-1-small.3b2ef825a83f.webp",
-      "hash": "3b2ef825a83f53feed3350a8494c90b4ad6aa84bb5f74bddf5570f5530cbaab2",
-      "bytes": 40514
-    },
-    {
-      "source": "assets/images/plane-2-small.webp",
-      "path": "assets/images/plane-2-small.8ce4442c9412.webp",
-      "hash": "8ce4442c94124c2c2f1e3b925e3d089a78d049cae399f1ba24563dcefe0a9814",
-      "bytes": 37454
-    },
-    {
-      "source": "assets/images/plane-3-small.webp",
-      "path": "assets/images/plane-3-small.90c329f7bbc7.webp",
-      "hash": "90c329f7bbc7d2a34142402273fa97a085ccc842e090fad9aeceae01db9161a8",
-      "bytes": 39738
+      "source": "assets/images/cosmos-small.webp",
+      "path": "assets/images/cosmos-small.a5928d448816.webp",
+      "hash": "a5928d448816f36162d173fa526ca2c917c10fc57223ae7a12d26564ee5a21a2",
+      "bytes": 56800
     },
     {
       "source": "assets/images/trace-totals.svg",
@@ -94,10 +64,10 @@
       "bytes": 33739
     },
     {
-      "source": "assets/images/projects/prooflane.svg",
-      "path": "assets/images/projects/prooflane.a4e6e5bd131a.svg",
-      "hash": "a4e6e5bd131a9431eb8144a656e483a1d74fdc817687ec2d43a4a775e8634d76",
-      "bytes": 10412
+      "source": "assets/images/projects/prooflane.webp",
+      "path": "assets/images/projects/prooflane.b2941c5d3573.webp",
+      "hash": "b2941c5d3573937d6ffb13996225042628a7b960cc041e8b139c03e8698c1039",
+      "bytes": 174440
     },
     {
       "source": "assets/fonts/dm-sans.woff2",
@@ -125,21 +95,27 @@
     },
     {
       "source": "assets/images/favicon.svg",
-      "path": "assets/images/favicon.f104bdee1942.svg",
-      "hash": "f104bdee1942bb312ef82a531dcbc666de1fe147712e4c07a6c16c8a1535ce67",
-      "bytes": 276
+      "path": "assets/images/favicon.31db81635655.svg",
+      "hash": "31db816356556fc594b30db94c25452fdb54a56685d794f96c6d7d4908ef56f3",
+      "bytes": 440
     },
     {
       "source": "assets/images/og-image.jpg",
-      "path": "assets/images/og-image.15c8a86e4ad1.jpg",
-      "hash": "15c8a86e4ad12e97c3eff6bfb5a2c0d8d95854f5e7705aaccaf830649f4f3e26",
-      "bytes": 96521
+      "path": "assets/images/og-image.ec909e48c1b0.jpg",
+      "hash": "ec909e48c1b05da6d8977110ce9e302992aa4acf8e0760beda5becd90d932bc5",
+      "bytes": 74588
     },
     {
       "source": "assets/images/og-prooflane.jpg",
-      "path": "assets/images/og-prooflane.05dc1cf770cb.jpg",
-      "hash": "05dc1cf770cbb6d0162841c92ba1316c1e31851043cbd5cb8747a2e1d3cbb496",
-      "bytes": 54352
+      "path": "assets/images/og-prooflane.81b32877e88f.jpg",
+      "hash": "81b32877e88f71a8e55feeae2fc2a6ac2a10c6ea3ea0aa2b954b0ea0a8626bbe",
+      "bytes": 57470
+    },
+    {
+      "source": "assets/images/projects/prooflane-compact.webp",
+      "path": "assets/images/projects/prooflane-compact.3e75562764ef.webp",
+      "hash": "3e75562764efc7ae08a0f49483d9c2ac8fb44c49772a94fb5ff1dfa48df2e8ed",
+      "bytes": 33352
     },
     {
       "source": "assets/images/projects/prooflane-source-failure.png",
@@ -161,51 +137,75 @@
     },
     {
       "source": "assets/images/og-driftdoctor.jpg",
-      "path": "assets/images/og-driftdoctor.b242a29d5204.jpg",
-      "hash": "b242a29d520404835e758128963f908efa1b8b490737bd131273d4f0ce59500a",
-      "bytes": 44070
+      "path": "assets/images/og-driftdoctor.b15158c5f5fe.jpg",
+      "hash": "b15158c5f5fe3a02a028e22c39d436f7a335bd498ec560fab09b660cee6d72ff",
+      "bytes": 46533
     },
     {
-      "source": "assets/images/projects/driftdoctor.svg",
-      "path": "assets/images/projects/driftdoctor.1b0a2899fee2.svg",
-      "hash": "1b0a2899fee27ec91c82b3ae47c0b2587d13070679679d059904594115c46ce3",
-      "bytes": 11105
+      "source": "assets/images/projects/driftdoctor-compact.webp",
+      "path": "assets/images/projects/driftdoctor-compact.e0b49d3f3924.webp",
+      "hash": "e0b49d3f3924d6126a0c974c36bdd8d01b9447922feb2d508928729c761372bc",
+      "bytes": 18140
+    },
+    {
+      "source": "assets/images/projects/driftdoctor.webp",
+      "path": "assets/images/projects/driftdoctor.a6e2e7e8db17.webp",
+      "hash": "a6e2e7e8db17714797d3733feb9c1d88ecc876853174e664fdd7c65e8032142e",
+      "bytes": 84344
     },
     {
       "source": "assets/images/og-stockpulse.jpg",
-      "path": "assets/images/og-stockpulse.aacbc8bc5eec.jpg",
-      "hash": "aacbc8bc5eec9bf799ecd915c79de5b51a6909069538a745db28d993137379f1",
-      "bytes": 42161
+      "path": "assets/images/og-stockpulse.ca9572a3cb73.jpg",
+      "hash": "ca9572a3cb73e90825d8a0832ac7282bbde24b208b58e49f461a733c5c869a27",
+      "bytes": 54004
     },
     {
-      "source": "assets/images/projects/stockpulse.svg",
-      "path": "assets/images/projects/stockpulse.8eb6f5715661.svg",
-      "hash": "8eb6f5715661e1750240c1e18b3f3863e56a4862c3895b678754b9bb67e9ca91",
-      "bytes": 4574
+      "source": "assets/images/projects/stockpulse-compact.webp",
+      "path": "assets/images/projects/stockpulse-compact.e7b974f05aef.webp",
+      "hash": "e7b974f05aef87e45a0105877131a0b968fd23124cdf412e6072358b9f494aba",
+      "bytes": 19210
+    },
+    {
+      "source": "assets/images/projects/stockpulse.webp",
+      "path": "assets/images/projects/stockpulse.7461a84dc435.webp",
+      "hash": "7461a84dc435d85d059285f44b05b6d67da946d86bc6d2b3e427a30aedae8d98",
+      "bytes": 68784
     },
     {
       "source": "assets/images/og-sales-forecasting.jpg",
-      "path": "assets/images/og-sales-forecasting.529bc0929451.jpg",
-      "hash": "529bc0929451386b251805cf93f0b41c92427d99b85293d2ad3e9e53977f73bc",
-      "bytes": 47907
+      "path": "assets/images/og-sales-forecasting.933f4f9d32a0.jpg",
+      "hash": "933f4f9d32a02e40ec0ad7beb7d2ba1ccd021fc3fc1d15dfcebe0e804f40ae77",
+      "bytes": 84266
     },
     {
-      "source": "assets/images/projects/sales-forecasting.svg",
-      "path": "assets/images/projects/sales-forecasting.00cc3a81f51f.svg",
-      "hash": "00cc3a81f51f323ce671723f165823fd797dcdc185e6aed995138cc451bda5e4",
-      "bytes": 3150
+      "source": "assets/images/projects/sales-forecasting-compact.webp",
+      "path": "assets/images/projects/sales-forecasting-compact.1c16312cf330.webp",
+      "hash": "1c16312cf33096100cd5ae1b57ea4eb7a2bb00c9d5bca3cb814bbbc9591cbc0d",
+      "bytes": 64050
+    },
+    {
+      "source": "assets/images/projects/sales-forecasting.webp",
+      "path": "assets/images/projects/sales-forecasting.ec58ab41ca3a.webp",
+      "hash": "ec58ab41ca3a9bcafbb5355665a5f837c974c7132114217f81e92ef4963a0b06",
+      "bytes": 343650
     },
     {
       "source": "assets/images/og-video-game-sales-dashboard.jpg",
-      "path": "assets/images/og-video-game-sales-dashboard.2413ac646d37.jpg",
-      "hash": "2413ac646d37be7aa13ae866e5a01d7cd9612673fa1987cc318fca7aeeb89b6c",
-      "bytes": 42711
+      "path": "assets/images/og-video-game-sales-dashboard.1f1a76517907.jpg",
+      "hash": "1f1a765179075f630503d72c0807a0bcbb7f56652127624db893dca3e26d6b76",
+      "bytes": 62220
     },
     {
-      "source": "assets/images/projects/video-game-sales-dashboard.svg",
-      "path": "assets/images/projects/video-game-sales-dashboard.8e6b1456b24f.svg",
-      "hash": "8e6b1456b24ffc12803a0e570c7621c999ded13ac50e31d4944ff838db7e5b00",
-      "bytes": 4171
+      "source": "assets/images/projects/video-game-sales-dashboard-compact.webp",
+      "path": "assets/images/projects/video-game-sales-dashboard-compact.45dbcc721df4.webp",
+      "hash": "45dbcc721df4e3e53e57dda89eea85fe464e976e4b99fa5a782392cac8665072",
+      "bytes": 24826
+    },
+    {
+      "source": "assets/images/projects/video-game-sales-dashboard.webp",
+      "path": "assets/images/projects/video-game-sales-dashboard.b1b1ae778acc.webp",
+      "hash": "b1b1ae778accf2a2cff753760eeb3e766f60a1f4fdc5b1fbc090dc62cbe53798",
+      "bytes": 106622
     },
     {
       "source": "assets/brand/monogram.svg",
@@ -239,33 +239,33 @@
     },
     {
       "source": "assets/brand/favicon-16.png",
-      "path": "assets/brand/favicon-16.3aefe0cc2904.png",
-      "hash": "3aefe0cc2904bd4769efe4db5841cb90d9e23ff950786319bcc79756bfd75668",
-      "bytes": 400
+      "path": "assets/brand/favicon-16.2fa9d955a775.png",
+      "hash": "2fa9d955a77560447f473adf3cc98a61e7989b1b337ed6269e0d9b241a7be86b",
+      "bytes": 692
     },
     {
       "source": "assets/brand/favicon-32.png",
-      "path": "assets/brand/favicon-32.dc92e49f8f25.png",
-      "hash": "dc92e49f8f25e4b6fd59db624ae8c885a6ffaa44e550b0c37f02295c82068305",
-      "bytes": 678
+      "path": "assets/brand/favicon-32.3117ae6bf361.png",
+      "hash": "3117ae6bf3614a848dd941d40d2cb8801a86702f9229946d5ef3ce205bd5e994",
+      "bytes": 1414
     },
     {
       "source": "assets/brand/favicon-48.png",
-      "path": "assets/brand/favicon-48.c4e6d282f664.png",
-      "hash": "c4e6d282f664da90013f4a00e8c5be98aab5bd2172dc7bc068e10b7166ccff31",
-      "bytes": 966
+      "path": "assets/brand/favicon-48.854cd9fa6e0d.png",
+      "hash": "854cd9fa6e0d96b274f30de7f00898ce698ab4999d8d6cf0d8c43e90ae3b57c1",
+      "bytes": 2155
     },
     {
       "source": "assets/brand/favicon.ico",
-      "path": "assets/brand/favicon.27e621997ae6.ico",
-      "hash": "27e621997ae6663e1bba0e0c51984ce2330d597a074f7bad3de0d4ab2dc1d8e4",
-      "bytes": 2098
+      "path": "assets/brand/favicon.338c0ac470d1.ico",
+      "hash": "338c0ac470d1eba83ebb3f10e5420ed63196404d36d9d93ef012b94b140d6d39",
+      "bytes": 4315
     },
     {
       "source": "assets/brand/apple-touch-icon.png",
-      "path": "assets/brand/apple-touch-icon.384d40ed1099.png",
-      "hash": "384d40ed1099ece4e1527ad2c1f355b79e826bf395a886ffcc7c79b5bcb14f67",
-      "bytes": 3755
+      "path": "assets/brand/apple-touch-icon.1f3b6c5b72f8.png",
+      "hash": "1f3b6c5b72f86598fb000e281a1eec962ca1fbf2e897d50912ffc72be4a721b9",
+      "bytes": 7708
     },
     {
       "source": "assets/licenses/THIRD-PARTY-NOTICES.txt",
@@ -293,15 +293,15 @@
     },
     {
       "source": "assets/css/style.css",
-      "path": "assets/css/style.031b86b8a7ea.css",
-      "hash": "031b86b8a7eac4aa1eb741dfdcee9d506a13b52c25c9db5ddcd847aca1ee00db",
-      "bytes": 43386
+      "path": "assets/css/style.d1de2b65772b.css",
+      "hash": "d1de2b65772bb781bb2c9017c0ea1e58307b13497f6659393c50fc62323e5cea",
+      "bytes": 55132
     },
     {
       "source": "assets/js/app.js",
-      "path": "assets/js/app.8b35a54bb607.js",
-      "hash": "8b35a54bb60705d45864b14063b06f3b9120a9d720d9f8eb59755270aa66f051",
-      "bytes": 45282
+      "path": "assets/js/app.b58b3c3d3a57.js",
+      "hash": "b58b3c3d3a5778223f21086771cdbcd05c23c6c71ab5c322734cf4ba143705e0",
+      "bytes": 26028
     }
   ]
 }

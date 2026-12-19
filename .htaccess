@@ -3,6 +3,7 @@ DirectoryIndex index.html
 AddType font/woff2 .woff2
 AddType image/png .png
 AddType image/webp .webp
+AddType text/javascript .mjs
 AddType image/svg+xml .svg
 AddType image/vnd.microsoft.icon .ico
 AddType video/mp4 .mp4
@@ -20,7 +21,7 @@ AddType text/vtt .vtt
 </IfModule>
 
 <IfModule mod_headers.c>
-  <FilesMatch "\.(jpg|png|ico|webp|svg|woff2|css|js|mp4|vtt)$">
+  <FilesMatch "\.(jpg|png|ico|webp|svg|woff2|css|m?js|mp4|vtt)$">
     Header set Cache-Control "public, max-age=604800, no-transform"
   </FilesMatch>
   <FilesMatch "^(index\.html|manifest\.json|robots\.txt|sitemap\.xml)$">
