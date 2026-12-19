@@ -17,6 +17,8 @@ const caseAssets = caseProjects.flatMap(({ slug }) => [
     : [`assets/images/projects/${slug}.svg`]),
 ]);
 const leaves = [
+  ...[0,1,2,3].map(i => `assets/images/plane-${i}.webp`),
+  ...[0,1,2,3].map(i => `assets/images/plane-${i}-small.webp`),
   "assets/images/trace-totals.svg",
   "assets/images/trace-ids.svg",
   "assets/images/projects/prooflane.svg",

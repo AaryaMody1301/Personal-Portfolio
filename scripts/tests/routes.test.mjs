@@ -16,6 +16,7 @@ test("archived and malformed fragments cannot lose destinations or throw",()=>{
 });
 test("homepage selections do not determine which case routes are published",()=>{
  assert.deepEqual(featured.map(project=>project.slug),["prooflane","driftdoctor","stockpulse"]);
- assert.deepEqual(archive.filter(project=>project.slug).map(project=>project.slug),["sales-forecasting","video-game-sales-dashboard"]);
+ assert.equal(archive.length,12);
+ assert.deepEqual(caseProjects.filter(project=>!featured.includes(project)).map(project=>project.slug),["sales-forecasting","video-game-sales-dashboard"]);
  assert.deepEqual(pagePaths,["index.html","projects/prooflane/index.html","projects/driftdoctor/index.html","projects/stockpulse/index.html","projects/sales-forecasting/index.html","projects/video-game-sales-dashboard/index.html"]);
 });

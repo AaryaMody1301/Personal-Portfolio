@@ -91,7 +91,7 @@ const mode = document.querySelector(".theme");
 function syncTheme() {
   const dark = document.documentElement.dataset.mode === "dark";
   document.querySelector('meta[name="theme-color"]').content = dark
-    ? "#10131b"
+    ? "#05070d"
     : "#fbfcfe";
   mode.setAttribute(
     "aria-label",
@@ -127,19 +127,21 @@ if (graph) {
   });
 }
 const navLinks = [...document.querySelectorAll(".desktop-nav a")];
+if (document.body.classList.contains("case-page")) navLinks.find(link=>link.hash==="#projects").setAttribute("aria-current","location");
 let scrollQueued = false;
 function updateReading() {
   scrollQueued = false;
   if (!document.body.classList.contains("case-page")) {
     let current = "hero";
-    for (const id of ["hero", "projects", "experience", "about", "contact"])
+    for (const id of ["hero", "projects", "experience", "skills", "about", "github", "contact"])
       if (
         document.getElementById(id)?.getBoundingClientRect().top <
         innerHeight * 0.45
       )
         current = id;
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = "contact";
     for (const link of navLinks) {
-      if (link.hash === `#${current}`)
+      if (link.hash === `#${current}` || (current === "github" && link.hash === "#projects"))
         link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     }
@@ -156,3 +158,5 @@ addEventListener("resize", queueReading);
 addEventListener("pageshow", queueReading);
 updateReading();
 initializeMotion();
+import { initializeControls } from "./controls.mjs";
+initializeControls();

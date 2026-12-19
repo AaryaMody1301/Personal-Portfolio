@@ -2,6 +2,8 @@
 DirectoryIndex index.html
 AddType font/woff2 .woff2
 AddType image/png .png
+AddType image/webp .webp
+AddType image/svg+xml .svg
 AddType image/vnd.microsoft.icon .ico
 AddType video/mp4 .mp4
 AddType text/vtt .vtt

@@ -22,7 +22,7 @@ await mkdir(folder, { recursive: true });
 const casePages = pagePaths.slice(1);
 async function prepare(page) {
   await captureState(page);
-  for (const root of await page.locator("[data-demo]").all()) {
+  for (const root of await page.locator("[data-demo]:visible").all()) {
     await root.scrollIntoViewIfNeeded();
     await root.locator(".demo-controls").waitFor({ state: "visible" });
   }
@@ -35,7 +35,7 @@ async function prepare(page) {
   });
 }
 try {
-  for (const width of [320, 390, 768, 1440]) {
+  for (const width of [320, 390, 768, 1024, 1440]) {
     const context = await browser.newContext({
         viewport: { width, height: width < 600 ? 844 : 900 },
         deviceScaleFactor: 1,
@@ -127,6 +127,7 @@ try {
       }
       await page.goto(baseURL);
       await captureState(page);
+      await page.locator("#work-prooflane .try summary").click();
       for (const tab of ["total", "ids"]) {
         await page.locator(`[data-tab="${tab}"]`).click();
         await page
@@ -167,6 +168,7 @@ try {
     await page.goto(baseURL);
     await captureState(page);
     await hold();
+    await page.locator("#work-prooflane .try summary").click();
     await page.locator('[data-tab="total"]').click();
     await hold();
     for (const path of casePages) {

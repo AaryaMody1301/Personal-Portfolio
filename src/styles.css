@@ -27,16 +27,16 @@
 }
 :root[data-mode="dark"] {
   color-scheme: dark;
-  --paper: #10131b;
+  --paper: #05070d;
   --ink: #f5f6fc;
   --body: #cbd1df;
   --sub: #adb9cb;
-  --hair: #353d4c;
+  --hair: #242b3a;
   --dots: #3a455d;
   --blue: #88adff;
   --warn: #ff8969;
-  --wash: #1f2737;
-  --light: #141826;
+  --wash: #151c2d;
+  --light: #0d1220;
 }
 * {
   box-sizing: border-box;
@@ -150,28 +150,6 @@ video:focus-visible {
   display: flex;
   align-items: center;
 }
-.mast {
-  height: 94px;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--hair);
-  font-size: 16px;
-  font-weight: 570;
-  letter-spacing: -0.03em;
-}
-.home {
-  display: flex;
-  align-items: center;
-  align-self: stretch;
-}
-.mark {
-  width: 61px;
-  height: 40px;
-  color: var(--blue);
-}
-.mast nav {
-  gap: clamp(24px, 3.2vw, 50px);
-  margin-left: auto;
-}
 .mast nav a,
 .social a,
 .resume,
@@ -182,14 +160,6 @@ video:focus-visible {
   min-height: 44px;
   gap: 7px;
   transition: color 0.15s;
-}
-.mast nav a {
-  display: grid;
-  align-items: center;
-}
-.tools {
-  gap: 24px;
-  margin-left: clamp(28px, 4vw, 62px);
 }
 .theme {
   display: grid;
@@ -218,17 +188,6 @@ html:not([data-mode="dark"]) .theme svg + svg,
   width: 17px;
   height: 17px;
 }
-.hero {
-  display: grid;
-  grid-template-columns: 39fr 61fr;
-  align-items: center;
-  column-gap: 2.2%;
-  padding: clamp(52px, 5.3vw, 88px) 0 clamp(55px, 5.4vw, 92px);
-}
-.intro {
-  position: relative;
-  z-index: 1;
-}
 .role,
 .micro,
 .plot-label,
@@ -247,55 +206,11 @@ html:not([data-mode="dark"]) .theme svg + svg,
   color: var(--body);
   font-size: 13px;
 }
-.blue-dot {
-  width: 9px;
-  height: 9px;
-  background: var(--blue);
-  border-radius: 50%;
-  flex: none;
-}
 h1,
 h2,
 h3 {
   font-weight: 600;
   text-wrap: balance;
-}
-.intro h1 {
-  font-size: clamp(100px, 10.6vw, 169px);
-  letter-spacing: -0.057em;
-  line-height: 0.94;
-  margin: 21px 0 32px -0.052em;
-  font-weight: 640;
-}
-.intro p {
-  max-width: 410px;
-  font-size: clamp(18px, 1.36vw, 22px);
-  line-height: 1.48;
-  color: var(--body);
-  text-wrap: pretty;
-}
-.intro strong {
-  font-weight: 600;
-  color: var(--ink);
-}
-.actions {
-  gap: 30px;
-  margin-top: 28px;
-  font-size: 16px;
-  font-weight: 580;
-}
-.primary {
-  background: var(--blue);
-  color: var(--paper);
-  min-height: 52px;
-  padding: 13px 21px;
-  gap: 24px;
-  border-radius: 6px;
-  transition: transform 0.16s;
-}
-.primary svg {
-  width: 18px;
-  transition: transform 0.16s;
 }
 .primary:hover svg {
   transform: translateY(3px);
@@ -471,11 +386,6 @@ h2 {
 .source-links a {
   font-size: 16px;
   font-weight: 580;
-}
-.features {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(18px, 2.15vw, 36px);
 }
 .project a {
   display: block;
@@ -790,20 +700,6 @@ code {
   :root {
     --space: 4vw;
   }
-  .mast {
-    height: 82px;
-  }
-  .intro h1 {
-    font-size: 11.6vw;
-  }
-  .intro p {
-    font-size: 17px;
-    max-width: 360px;
-  }
-  .hero {
-    grid-template-columns: 40fr 60fr;
-    column-gap: 4%;
-  }
   .trace figcaption {
     gap: 12px;
   }
@@ -818,14 +714,6 @@ code {
   }
   .role {
     font-size: 12px;
-  }
-  .actions {
-    gap: 20px;
-    font-size: 15px;
-  }
-  .primary {
-    gap: 18px;
-    padding-inline: 17px;
   }
   .split {
     grid-template-columns: 26% 1fr;
@@ -846,52 +734,10 @@ code {
   .project p {
     font-size: 16px;
   }
-  .features {
-    gap: 18px;
-  }
 }
 @media (max-width: 830px) {
   :root {
     --space: 5vw;
-  }
-  .mast nav {
-    gap: 18px;
-  }
-  .tools {
-    gap: 14px;
-    margin-left: 22px;
-  }
-  .mast {
-    font-size: 15px;
-  }
-  .hero {
-    grid-template-columns: 1fr;
-    row-gap: 38px;
-    padding: 50px 0;
-  }
-  .intro {
-    display: grid;
-    grid-template-columns: 47fr 53fr;
-    column-gap: 6%;
-    align-items: center;
-  }
-  .intro .role {
-    grid-area: 1/1;
-  }
-  .intro h1 {
-    grid-area: 2/1/4/2;
-    margin: 16px 0 0 -0.05em;
-    font-size: 13vw;
-  }
-  .intro p {
-    grid-area: 2/2;
-    align-self: end;
-    font-size: 18px;
-  }
-  .intro .actions {
-    grid-area: 3/2;
-    align-self: start;
-    margin-top: 16px;
   }
   .trace {
     max-width: 640px;
@@ -911,9 +757,6 @@ code {
   }
   .plot-label span {
     font-size: 19px;
-  }
-  .features {
-    gap: 15px;
   }
   .heading h3 {
     font-size: 23px;
@@ -966,77 +809,9 @@ code {
   :root {
     --space: 5.55vw;
   }
-  .mast {
-    height: auto;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    padding-top: 10px;
-  }
-  .mast nav {
-    grid-column: span 2;
-    order: 3;
-    width: 100%;
-    gap: 15px;
-    justify-content: space-between;
-    margin: 2px 0 5px;
-  }
-  .home {
-    min-height: 46px;
-  }
-  .mark {
-    width: 48px;
-  }
-  .tools {
-    justify-content: flex-end;
-    margin: 0;
-    gap: 16px;
-  }
   .tools .resume,
-  .mast nav a {
-    font-size: 15px;
-  }
   .theme {
     border: 0;
-  }
-  .hero {
-    padding: 36px 0 40px;
-    row-gap: 38px;
-  }
-  .intro {
-    display: block;
-  }
-  .intro h1 {
-    font-size: clamp(48px, 15.62vw, 100px);
-    line-height: 1;
-    letter-spacing: -0.052em;
-    margin: 13px 0 14px -0.045em;
-  }
-  .intro h1 br {
-    display: none;
-  }
-  .intro h1 .surname {
-    margin-left: 0.04em;
-  }
-  .intro .role {
-    font-size: 11px;
-    gap: 9px;
-  }
-  .blue-dot {
-    width: 7px;
-    height: 7px;
-  }
-  .intro p {
-    font-size: 17px;
-    line-height: 1.46;
-    max-width: 475px;
-  }
-  .intro .actions {
-    margin-top: 21px;
-    gap: 23px;
-  }
-  .primary {
-    min-height: 48px;
-    gap: 14px;
   }
   .plot {
     aspect-ratio: 1.5;
@@ -1094,10 +869,6 @@ code {
   }
   .textlink {
     font-size: 15px;
-  }
-  .features {
-    grid-template-columns: 1fr;
-    gap: 34px;
   }
   .heading h3 {
     font-size: 28px;
@@ -1229,18 +1000,6 @@ code {
   .section-title h2 {
     font-size: 30px;
   }
-  .actions {
-    font-size: 14px;
-  }
-  .intro .actions {
-    gap: 16px;
-  }
-  .mast nav {
-    gap: 8px;
-  }
-  .mast nav a {
-    font-size: 14px;
-  }
   .social {
     gap: 14px;
   }
@@ -1249,9 +1008,6 @@ code {
   }
   .role {
     letter-spacing: 0.02em;
-  }
-  .intro .role {
-    font-size: 10px;
   }
   .micro {
     letter-spacing: 0.01em;
@@ -1279,9 +1035,6 @@ code {
 }
 @media (forced-colors: active) {
   button,
-  .primary {
-    border: 1px solid ButtonText;
-  }
   button[aria-pressed="true"] {
     border-width: 3px;
   }
@@ -1324,31 +1077,13 @@ code {
     flex: 1;
     min-width: 190px;
   }
-  .intro h1 {
-    font-size: 11.35vw;
-  }
 }
 @media (max-width: 660px) {
-  .intro h1 {
-    font-size: min(15.5vw, 98px);
-  }
 }
 
-.kern {
-  margin-right: 0.034em;
-}
-.intro p {
-  text-wrap: balance;
-}
 @media (max-width: 830px) and (min-width: 661px) {
   .id-tag {
     bottom: 12%;
-  }
-  .intro .actions {
-    gap: 15px;
-  }
-  .intro .primary {
-    padding-inline: 13px;
   }
 }
 
