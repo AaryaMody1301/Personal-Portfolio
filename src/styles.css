@@ -58,7 +58,8 @@ ol {
 html {
   scroll-padding-top: 20px;
 }
-html[data-motion="full"] {
+/* Keep case-study controls stationary during native fragment navigation. */
+html[data-motion="full"]:has(#hero) {
   scroll-behavior: smooth;
 }
 body {
@@ -219,99 +220,6 @@ h3 {
   width: 100%;
   padding-top: 2px;
 }
-.plot {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 1.64;
-  background: radial-gradient(
-      circle at center,
-      var(--dots) 0.8px,
-      transparent 1px
-    )
-    center / 19px 19px;
-}
-.threads {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 100%;
-  transform: translateY(-50%);
-  transition:
-    opacity 0.36s,
-    transform 0.48s cubic-bezier(0.25, 0.75, 0.25, 1);
-}
-[data-mode="dark"] .threads {
-  filter: brightness(1.36) saturate(0.8);
-}
-.plot-label,
-.id-tag {
-  position: absolute;
-  font-size: 12px;
-  color: var(--sub);
-  z-index: 1;
-  background: var(--paper);
-  padding: 0 3px;
-}
-.plot-label {
-  top: 5%;
-  display: grid;
-  gap: 1px;
-}
-.plot-label span {
-  letter-spacing: -0.05em;
-  font-size: 22px;
-  color: var(--ink);
-  line-height: 1.2;
-}
-.source {
-  left: 3%;
-}
-.delivery {
-  right: 3%;
-  text-align: right;
-}
-.ticks i {
-  position: absolute;
-  display: block;
-  width: 12px;
-  height: 12px;
-  transform: translate(-50%, -50%);
-}
-.ticks i:before,
-.ticks i:after {
-  content: "";
-  background: var(--sub);
-  width: 100%;
-  height: 1px;
-  position: absolute;
-  top: 50%;
-  left: 0;
-}
-.ticks i:after {
-  transform: rotate(90deg);
-}
-.ticks i:nth-child(2),
-.ticks i:nth-child(4) {
-  left: 100%;
-}
-.ticks i:nth-child(n + 3) {
-  top: 100%;
-}
-.id-tag {
-  bottom: 13%;
-  color: var(--warn);
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 13px;
-  transition: opacity 0.25s;
-}
-.lefttag {
-  left: 3%;
-}
-.righttag {
-  right: 3%;
-}
-
 .trace figcaption {
   display: flex;
   justify-content: space-between;
@@ -356,11 +264,6 @@ h3 {
 [data-check="ids"] .matching,
 [data-check="total"] .mismatch {
   display: none;
-}
-[data-check="total"] .id-tag,
-[data-check="total"] .difference,
-[data-check="ids"] .all {
-  opacity: 0;
 }
 .ruled {
   border-top: 1px solid var(--hair);
@@ -749,15 +652,6 @@ code {
   .plot-caption {
     max-width: none;
   }
-  .plot {
-    aspect-ratio: 1.74;
-  }
-  .plot-label {
-    font-size: 11px;
-  }
-  .plot-label span {
-    font-size: 19px;
-  }
   .heading h3 {
     font-size: 23px;
   }
@@ -812,21 +706,6 @@ code {
   .tools .resume,
   .theme {
     border: 0;
-  }
-  .plot {
-    aspect-ratio: 1.5;
-    background-size: 15px 15px;
-  }
-  .plot-label {
-    font-size: 10px;
-    top: 3%;
-  }
-  .plot-label span {
-    font-size: 16px;
-  }
-  .id-tag {
-    font-size: 11px;
-    bottom: 10%;
   }
   .trace figcaption {
     display: grid;
@@ -1003,9 +882,6 @@ code {
   .social {
     gap: 14px;
   }
-  .id-tag {
-    font-size: 10px;
-  }
   .role {
     letter-spacing: 0.02em;
   }
@@ -1052,22 +928,6 @@ code {
   overflow: hidden;
   white-space: nowrap;
 }
-.plot-link {
-  display: inline-block;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--hair);
-  text-underline-offset: 3px;
-  padding: 4px 0;
-}
-.plot-link:hover {
-  color: var(--blue);
-  text-decoration-color: currentColor;
-}
-[data-check="total"] .difference,
-[data-check="ids"] .all {
-  transform: translateY(-50%) scaleY(0.54);
-}
 @media (min-width: 831px) and (max-width: 1100px) {
   .trace figcaption {
     flex-wrap: wrap;
@@ -1082,9 +942,6 @@ code {
 }
 
 @media (max-width: 830px) and (min-width: 661px) {
-  .id-tag {
-    bottom: 12%;
-  }
 }
 
 /* Archive, profile and contact */
@@ -1392,6 +1249,9 @@ footer input:focus-visible {
   padding: 9px 28px 9px 10px;
   background: var(--paper);
   color: var(--ink);
+  /* Mobile WebKit can lose inherited variables when a native select first appears. */
+  background-color: light-dark(#fbfcfe, #030508);
+  color: light-dark(#10121a, #f4f7ff);
   font-size: 15px;
 }
 .demo-kicker {

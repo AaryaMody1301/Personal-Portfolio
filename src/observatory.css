@@ -45,20 +45,22 @@ body {overflow-wrap:break-word}
 #skills p,#github p {max-width:60ch;color:var(--body)}
 #skills details a,.repo-grid p a {color:var(--blue)}
 .repo-grid {display:grid;grid-template-columns:41% 49%;justify-content:space-between}
-.history {display:flex;align-items:end;height:158px;gap:4px;margin-block:14px}
-.history button {flex:1;height:100%;display:flex;align-items:end}
-.history button::before {content:"";width:100%;height:max(5px,var(--height));border-radius:4px;background:linear-gradient(var(--ice),var(--electric))}
-.history button:is(:hover,:focus)::before {background:var(--uv)}
+.history {position:relative;display:flex;align-items:end;margin:14px 0 3px}
+.history span {flex:1;height:max(3px,var(--height));border-radius:1px 1px 0 0;background:linear-gradient(var(--ice),var(--electric))}
+.history .current {background:var(--uv);box-shadow:0 3px var(--ink)}
+.history input {position:absolute;inset:0;margin:0;padding:0;appearance:none;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y pinch-zoom}
+.history input::-webkit-slider-thumb {appearance:none;width:calc(100% / var(--months));height:85px}
+.history input::-moz-range-thumb {width:calc(100% / var(--months));height:85px}
+.history:has(:focus-visible) {outline:3px solid var(--blue);outline-offset:3px}
+.month-controls {display:flex;align-items:center}
+.month-controls output {margin-right:auto}
+.month-controls button {flex:none;display:grid;place-items:center;width:44px;height:44px}
+.month-controls button:hover {color:var(--blue)}
 .month {font-size:14px}
 .repo-grid p {font-size:15px;margin-top:14px}
 .email {transition:translate .2s ease-out}
 @keyframes enter { from {translate:0 5px} }
 [data-motion=full] .case-intro,[data-motion=full] .palette[open] {animation:enter .24s ease-out}
-.history {overflow:auto}
-.history button {min-width:24px}
-@media(max-width:1200px){
-  .history {display:grid;height:210px;grid-template-columns:repeat(10,1fr);grid-template-rows:1fr 1fr;gap:12px 3px}
-}
 .lineage {display:grid;grid-template-columns:47% 16% 37%;margin:0 auto 25px;max-width:600px;gap:10px 0;font-size:clamp(12px,2vw,15px)}
 .lineage div {border:1px solid var(--hair);padding:9px;border-radius:9px;align-self:center;overflow-wrap:anywhere}
 .lineage div:nth-child(2){grid-row:2}

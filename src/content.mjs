@@ -1,4 +1,4 @@
-export const site = {name:"Aarya Mody",origin:"https://aaryamody.app",date:"2026-12-19",email:"aaryamody5@gmail.com",phone:"+918000334499",resume:"/assets/docs/AaryaMody_Resume.pdf",linkedin:"https://www.linkedin.com/in/aarya-mody",github:"https://github.com/AaryaMody1301",description:"Aarya Mody builds SQL and Python pipelines, validates Databricks lakehouse data, and reconciles reporting outputs. Explore selected work and professional experience."};
+export const site = {name:"Aarya Mody",origin:"https://aaryamody.app",date:"2026-12-23",email:"aaryamody5@gmail.com",phone:"+918000334499",resume:"/assets/docs/AaryaMody_Resume.pdf",linkedin:"https://www.linkedin.com/in/aarya-mody",github:"https://github.com/AaryaMody1301",description:"Follow a single order from data to decisions with Aarya Mody, Data Analyst & Analytics Engineer. Explore five interactive projects in validation, forecasting and BI."};
 export const projects = [
  {
   id: "work-prooflane",
@@ -146,31 +146,33 @@ export const experience=[
 ];
 
 export const stages = [
-  ["Ingestion", "Capture new orders and changes from the ERP."],
-  ["Storage", "Keep a replayable history in Databricks."],
-  ["Transformation", "Deduplicate and join records with SQL and PySpark."],
-  ["Validation", "Reconcile order IDs and totals with the source."],
-  ["Analytics", "Calculate measures from the validated records."],
-  ["Visualization", "Trace a Power BI result back to individual orders."],
+  ["Ingestion", "Read order ord_102 from the source CSV. Its value is $85."],
+  ["Storage", "Keep all three source rows so the delivery can be checked later."],
+  ["Transformation", "Pair the rows by position. SQL or PySpark can compare the keys."],
+  ["Validation", "The $85 survives, but ord_102 has been replaced by ord_902."],
+  ["Analytics", "Both files add up to $285. A sum alone misses the substitution."],
+  ["Visualization", "Show $125, $85 and $75 in Power BI. Hold delivery for ID review."],
 ];
 export const disciplines = [
-  ["Data engineering", "Databricks · PySpark · dbt", "driftdoctor"],
+  ["Data engineering", "Databricks · SQL · PySpark · dbt", "driftdoctor"],
   ["Analytics", "Python · pandas · statsmodels", "sales-forecasting"],
   ["Databases", "SQL · PostgreSQL · Prisma", "stockpulse"],
-  ["Visualization", "Power BI · Dash · Plotly", "video-game-sales-dashboard"],
+  ["Visualization", "Dash · Plotly", "video-game-sales-dashboard"],
   ["Programming", "Python · TypeScript", "stockpulse"],
   ["Applied AI", "Gemini · Human review", "prooflane"],
+  ["Business intelligence", "Power BI · DAX", "video-game-sales-dashboard"],
   ["Development tools", "Git · dbt tests", "driftdoctor"],
 ];
 // git log 183ee02 --author=Aarya --no-merges --pretty=%as, grouped by month.
 export const activity = [10,1,0,0,0,0,0,0,0,0,0,0,0,0,0,34,33,0,8];
 
 export const skillNotes = [
-  ["At Brentwood I integrate ERP records with SQL and PySpark in Databricks. My dbt project explores what happens when an upstream model changes.",1],
-  ["I built sales forecasts at IITS. In my vehicle price study, I compare models on the same chronological holdouts.",2],
-  ["I check how joins affect row counts at work. In StockPulse, PostgreSQL keeps normalized evidence tied to its source.",1],
-  ["I reconcile Power BI measures at Brentwood. For my game sales dashboard I used Dash and Plotly to explore cohorts.",1],
-  ["I automate data preparation with Python and build typed research workflows with TypeScript.",2],
-  ["In Prooflane, Gemini proposes checks from a brief. A person reviews them before a deterministic comparison."],
-  ["I use versioned changes and recorded dbt checks to make a proposed repair reviewable."],
+["At Brentwood I integrate ERP records with SQL and PySpark in Databricks. My dbt project explores what happens when an upstream model changes.",1,"Databricks brings ERP ingestion, SQL joins and PySpark validation together.", "I check key integrity and join cardinality with SQL.", "PySpark prepares ERP changes for the lakehouse.", "In DriftDoctor, dbt models expose dependencies between staging and reporting."],
+  ["I built sales forecasts at IITS. In my vehicle price study, I compare models on the same chronological holdouts.",2,"Python connects data preparation to forecasting.", "pandas keeps observations in chronological order for model comparison.", "statsmodels supports the forecasting comparison against a last-value baseline."],
+  ["I check how joins affect row counts at work. In StockPulse, PostgreSQL keeps normalized evidence tied to its source.",1,"I use SQL to check that a join preserves the intended records.", "PostgreSQL stores the normalized financial records.", "Prisma connects application queries to stored financial records."],
+  ["I reconcile Power BI measures at Brentwood. For my game sales dashboard I used Dash and Plotly to explore cohorts.",1,"Dash links dashboard filters to regional comparisons.", "Plotly charts compare sales across the selected cohort."],
+  ["I automate data preparation with Python and build typed research workflows with TypeScript.",2,"Python turns recurring reporting steps into reusable scripts.", "TypeScript connects StockPulse queries to evidence views."],
+  ["In Prooflane, Gemini proposes checks from a brief. A person reviews them before a deterministic comparison.",0,"Gemini translates a brief into proposed checks.", "Reviewers decide which checks to approve before comparison."],
+  ["I reconcile Power BI reporting with Databricks outputs at Brentwood. My game sales project explores similar reporting questions in Dash.",1,"Power BI measures need to agree with their lakehouse sources.", "I automate DAX measure management for Power BI models."],
+  ["I use versioned changes and recorded dbt checks to make a proposed repair reviewable.",0,"Git pins the exact source revision behind a result.", "dbt tests help reviewers assess a change before accepting a repair."],
 ];

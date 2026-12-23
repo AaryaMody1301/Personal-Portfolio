@@ -86,11 +86,18 @@ if ("IntersectionObserver" in window) {
   );
   for (const demo of demos) {
     // A direct link can receive keyboard input before the first intersection callback.
-    if (location.hash === "#demo" && demo.closest("#demo")) initializeDemo(demo);
+    if (demo.closest("#demo") || location.hash === "#"+demo.id) initializeDemo(demo);
     else observer.observe(demo);
   }
 } else for (const demo of demos) initializeDemo(demo);
 
+for(const preview of document.querySelectorAll(".try")){
+  preview.addEventListener("toggle",()=>{
+    if(!preview.open)return;
+    initializeDemo(preview.querySelector("[data-demo]"));
+    requestAnimationFrame(()=>preview.scrollIntoView({block:"start",behavior:"instant"}));
+  });
+}
 const mode = document.querySelector(".theme");
 function syncTheme() {
   const dark = document.documentElement.dataset.mode === "dark";
@@ -122,7 +129,13 @@ function pressed(group, target) {
 const graph = document.querySelector(".trace");
 if (graph) {
   const compare = graph.querySelector(".compare");
-  compare.hidden=false;
+  compare.querySelectorAll("button").forEach(button=>button.disabled=false);
+  compare.querySelector("output").hidden=false;
+  const review = graph.querySelector(".review button");
+  review.hidden=false;
+  review.addEventListener("click",()=>{
+    review.nextElementSibling.textContent="Simulated request recorded. Checkout stays on hold until a corrected file passes review.";
+  });
   function inspect(order){
     pressed(compare,order);
     compare.querySelector("output").textContent=order.dataset.result;
@@ -140,6 +153,7 @@ if (graph) {
     if (!b) return;
     pressed(controls, b);
     graph.dataset.check = b.dataset.tab;
+    compare.hidden = b.dataset.tab==="total";
   });
 }
 const navLinks = [...document.querySelectorAll(".desktop-nav a")];
@@ -185,3 +199,10 @@ updateReading();
 initializeMotion();
 import { initializeControls } from "./controls.mjs";
 initializeControls();
+
+// Pause the closing stream while it's outside the viewport.
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(([entry])=>{
+    entry.target.classList.toggle("in-view",entry.isIntersecting);
+  }).observe(document.querySelector("footer"));
+}

@@ -69,8 +69,8 @@ const socialTitles = {
 };
 for (const project of [null, ...caseProjects]) {
   const lines = socialTitles[project?.slug ?? "home"];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#05070d"/>
- <g transform="translate(60 50)">${monogram("#75baff")}</g>
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#030508"/>
+ <g transform="translate(60 50)">${monogram("#f4f7ff")}</g>
  ${outlinedText(project ? "selected" : "positioning", 150, 65, project ? 324 : 369, "#75baff")}
  ${lines.map(([key, width], i) => outlinedText(key, 60, project ? (lines.length === 2 ? 226 + i * 89 : 258) : 163 + i * 145, width)).join("")}
  <path d="M60 516H1140" stroke="#323d58"/>${outlinedText("domain", 60, 550, 174, "#afbedb")}${project ? outlinedText("wordmark", 986, 545, 154) : ""}</svg>`;
@@ -80,7 +80,7 @@ for (const project of [null, ...caseProjects]) {
     await sharp("assets/images/cosmos.webp").resize(690).png().toBuffer();
   const jpg = await sharp(Buffer.from(svg))
     .composite([
-      { input: image, top: project ? 139 : 56, left: project ? 585 : 498 },
+      { input: image, blend:"screen", top: project ? 139 : 56, left: project ? 585 : 498 },
     ])
     .jpeg({ quality: 88, mozjpeg: true })
     .toBuffer();

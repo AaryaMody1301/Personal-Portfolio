@@ -82,7 +82,8 @@ for(const [i,make] of [files,dependency,markets,forecast,games].entries()){
   const accent=[blue,purple,gold,ice,pink][i];
   const backdrop=each(22,n=>path(`M0 ${n*42}H900M${n*42} 0V550`,accent,.7,.13));
   const dust=each(970,()=>circle(random()*900,random()*550,random()*1.4,accent,random()));
-  const content=backdrop+dust+make();
+  const strands=each(32,k=>path(`M0 ${390+4*k}C245 ${700-9*k} 610 ${260+10*k} 900 ${431-3*k}`,accent,1,.22));
+  const content=backdrop+dust+strands+make();
   const svg=Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1350" height="825" viewBox="0 0 900 550"><rect width="900" height="550" fill="#060912"/>${content}</svg>`);
   const glow=await sharp(svg).blur(21).png().toBuffer();
   const name=`assets/images/projects/${caseProjects[i].slug}`;

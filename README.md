@@ -1,14 +1,14 @@
-# Aarya Mody — Data Analytics & Engineering
+# Aarya Mody — From Data to Decisions
 
-Data Universe is Aarya Mody’s static portfolio for data analytics and engineering. Explore a six-stage interactive globe, five interactive case studies, twelve additional projects, a career timeline and a skills network. The command palette opens with Ctrl/Cmd + K. Theme and motion preferences are local to the visitor’s browser.
+From Data to Decisions is Aarya Mody’s static portfolio for data analytics and engineering. Explore a six-stage interactive WebGL sculpture, five interactive case studies, twelve additional projects, a career timeline and a skills network. The command palette opens with Ctrl/Cmd + K. Theme and motion preferences are local to the visitor’s browser.
 
 [Website](https://aaryamody.app/) · [Resume](assets/docs/AaryaMody_Resume.pdf) · [Design](DESIGN.md) · [Sources](docs/content-sources.md) · [Deployment](docs/hostinger-deploy.md)
 
 ## Develop
 
-Use Node.js 24 and npm. Run `npm ci`, then `npm run serve`, and open http://127.0.0.1:4173/. The serve command builds before starting the local server. Rebuild and refresh after source edits.
+Use Node.js 24 and npm. Packaging also needs Python 3.10+ on PATH as `python`. Run `npm ci`, then `npm run serve`, and open http://127.0.0.1:4173/. The serve command builds before starting the local server. Rebuild and refresh after source edits.
 
-Edit profile and project data in `src/content.mjs`. Page templates are in `src/render.mjs` and `src/observatory.mjs`. The globe renderer lives in `src/cosmos.mjs`. Global, component and layout styles live in `src/styles.css`, `src/observatory.css` and `src/universe.css`. For interactions, see `src/controls.mjs`, `src/main.mjs`, `src/demos.mjs` and `src/motion.mjs`. The initial HTML and browser controls share calculations in `src/demo-state.mjs`. Legacy destinations live in `src/routes.mjs`.
+Edit profile and project data in `src/content.mjs`. Page templates are in `src/render.mjs` and `src/observatory.mjs`. The pipeline renderer lives in `src/cosmos.mjs`. Global, component and layout styles live in `src/styles.css`, `src/observatory.css` and `src/universe.css`. For interactions, see `src/controls.mjs`, `src/main.mjs`, `src/demos.mjs` and `src/motion.mjs`. The initial HTML and browser controls share calculations in `src/demo-state.mjs`. Legacy destinations live in `src/routes.mjs`.
 
 The build generates the homepage, case-study directory indexes, the sitemap, versioned assets and manifest version 2. It also generates logo exports, favicon formats, social previews, and third-party notices from canonical vectors and bundled font outlines. Include generated pages and assets with source changes. Edit the unversioned sources to regenerate hashed files.
 

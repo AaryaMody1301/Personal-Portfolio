@@ -32,7 +32,7 @@
     "preaudit": "node scripts/prepare-assets.mjs --check",
     "audit": "node scripts/audit.mjs",
     "audit:preview": "node scripts/prepare-assets.mjs --check && node scripts/audit-preview.mjs",
-    "package:hostinger": "pwsh -NoProfile -File scripts/package-hostinger.ps1",
+    "package:hostinger": "node scripts/prepare-assets.mjs --check && python scripts/package-hostinger.py",
     "preview:capture": "node scripts/capture-portfolio.mjs",
     "verify:live": "node scripts/verify-live.mjs",
     "build": "node scripts/build.mjs && node scripts/prepare-assets.mjs",

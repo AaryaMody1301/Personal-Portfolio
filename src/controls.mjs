@@ -60,13 +60,20 @@ function camera(scope){
   const canvas=one("canvas",scope);
   let current=0,started=false,near=false;
   function pick(index){
-    const previous=current;
     current=(index+nodes.length)%nodes.length;
     nodes.forEach((button,i)=>{
       button.setAttribute("aria-pressed",current===i);
       one("#stage-"+i,scope).hidden=current!==i;
     });
-    scope.dispatchEvent(new CustomEvent("stage",{detail:(current-previous+9)%6-3}));
+    scope.dataset.index=String(current);
+    all('[data-formation]',scope).forEach(group=>group.classList.toggle('selected',Number(group.dataset.formation)===current));
+    all(".reading span",scope).forEach((el,i)=>el.hidden=i!==current);
+    scope.dispatchEvent(new Event("stage"));
+    if(innerWidth<=760){
+      const panel=one('.stage-panel',scope);
+      if(panel.getBoundingClientRect().bottom>innerHeight)
+        panel.scrollIntoView({block:"nearest"});
+    }
   }
   nodes.forEach((button,i)=>{
     button.disabled=false;
@@ -78,6 +85,20 @@ function camera(scope){
       nodes[current].focus({preventScroll:true});
     });
   });
+  one(".reset",scope).hidden=false;
+  one(".reset",scope).addEventListener("click",()=>pick(0));
+  const image=one(".still",scope), source=one("source",scope);
+  const night=[image.src,source.srcset];
+  image.addEventListener("load",()=>{
+    image.dataset.render=image.currentSrc.includes("cosmos-light")?"light":"dark";
+  });
+  function appearance(){
+    const day=document.documentElement.dataset.mode==="light";
+    source.srcset=day?image.dataset.daySmall:night[1];
+    image.src=day?image.dataset.day:night[0];
+  }
+  appearance();
+  new MutationObserver(appearance).observe(document.documentElement,{attributeFilter:["data-mode"]});
   steps.hidden=false;
   all("button",steps).forEach((button,i)=>button.addEventListener("click",()=>pick(current+(i?1:-1))));
   async function load(){
@@ -86,13 +107,14 @@ function camera(scope){
     try{
       const {start}=await import(canvas.dataset.module);
       start(canvas);
+      one(".drag",scope).hidden=false;
     }catch{
       // The first frame and stage controls also work on a failed module request.
       canvas.classList.remove("live");
     }
   }
   const schedule=()=>window.requestIdleCallback?requestIdleCallback(load,{timeout:850}):setTimeout(load,100);
-  new IntersectionObserver(([entry])=>{near=entry.isIntersecting;if(near)schedule()}).observe(scope);
+  new IntersectionObserver(([entry])=>{near=entry.isIntersecting;if(near)schedule()}).observe(canvas);
   new MutationObserver(schedule).observe(document.documentElement,{attributeFilter:["data-motion"]});
   document.addEventListener("visibilitychange",schedule);
 }
@@ -101,16 +123,43 @@ function explorer(){
   const network=one('.network');
   network.hidden=false;
   network.nextElementSibling.open=false;
-  const choose=(button,i)=>{
-    all('button',network).forEach(b=>b.setAttribute('aria-pressed',b===button));
-    all('path',network).forEach((path,j)=>path.classList.toggle('active',i===j));
+  const categories=all('.clusters button',network);
+  const choose=i=>{
+    categories.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+    all('.branches path',network).forEach((path,j)=>path.classList.toggle('active',i===j));
     all('.skill-detail>div',network).forEach((panel,j)=>{
       panel.hidden=j!==i;
       one('a',panel).classList.toggle('active',j===i);
     });
   };
-  all('button',network).forEach((button,i)=>button.addEventListener('click',()=>choose(button,i)));
-  choose(one('button',network),0);
+  categories.forEach((button,i)=>button.addEventListener('click',()=>choose(i)));
+  choose(0);
+  for(const group of all(".technologies",network)){
+    const technologies=all("button",group);
+    technologies.forEach(button=>button.addEventListener("click",()=>{
+      technologies.forEach(b=>b.setAttribute("aria-pressed",b===button));
+      group.nextElementSibling.textContent=button.dataset.note;
+    }));
+  }
+
+  const replay=one('.replay');
+  const events=all(".events button",replay);
+  const totals=[100,0,125];
+  const notes=[
+    "The archive contributes $100. Applying the replacement now would count both orders.",
+    "The reversal cancels the original $100. The replacement is still missing.",
+    "Replay and reference agree. The replacement counts once."
+  ];
+  events.forEach((button,i)=>{
+    button.disabled=false;
+    button.addEventListener("click",()=>{
+      events.forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+      one(".balance b",replay).textContent="$"+totals[i];
+      one(".balance span",replay).style.width=totals[i]/125*100+"%";
+      one("output",replay).textContent=notes[i];
+    });
+  });
+
   const filter=one('.repos select'), search=one('.repos input'), rows=all('[data-stack]');
   const found=one('.found'), results=one('.results');
   one('.repo-filters').hidden=found.hidden=false;
@@ -128,10 +177,21 @@ function explorer(){
   apply();
   search.addEventListener("input",apply);
   filter.addEventListener("change",apply);
-  for(const bar of all('.history button')){
-    const show=()=>one('.month').textContent=bar.getAttribute('aria-label');
-    for(const type of ['pointerenter','focus','click'])bar.addEventListener(type,show);
+  const slider=one("#activity-month"),bars=all(".history [data-month]");
+  const controls=one(".month-controls"),month=one(".month");
+  const [previous,next]=all("button",controls);
+  function showMonth(index){
+    slider.valueAsNumber=index;
+    const selected=bars[slider.valueAsNumber];
+    bars.forEach(bar=>bar.classList.toggle("current",bar===selected));
+    month.value=selected.dataset.month;
+    slider.setAttribute("aria-valuetext",month.value);
   }
+  slider.hidden=controls.hidden=false;
+  showMonth(slider.valueAsNumber);
+  slider.addEventListener("input",()=>showMonth(slider.valueAsNumber));
+  previous.addEventListener("click",()=>showMonth((slider.valueAsNumber+bars.length-1)%bars.length));
+  next.addEventListener("click",()=>showMonth((slider.valueAsNumber+1)%bars.length));
   const time=one('.place time');
   const ist=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
   function tick(){time.textContent=ist.format(new Date())+' IST'}
