@@ -1,34 +1,61 @@
 import { skillNotes, activity, stages, disciplines, projects, caseProjects, site } from "./content.mjs";
 
-const phases = [2.99,3.97,5.43,6.29,7.4,8.39];
-function waypoint(angle,index){
-  const u=1.74*Math.cos(angle),v=.78*Math.sin(angle);
-  const x=u*Math.cos(.44)+v*Math.sin(.44), y=v*Math.cos(.44)-u*Math.sin(.44);
-  return `<button type="button" class="node" style="left:${50+x/4.4*100}%;top:${50+y/3.2*100}%" data-x="${x}" data-y="${y}" aria-label="${stages[index][0]}" aria-pressed="${index===0}" aria-controls="stage-${index}" disabled><span aria-hidden="true">0${index+1}</span></button>`;
+// Icons follow the same order as the keyboard and screen reader controls.
+const symbols = [
+  '<path d="M12 2v13m-5-5 5 5 5-5M4 14v6h16v-6"/>',
+  '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
+  '<path d="M3 5h2c6 0 8 14 14 14h2m-4-4 4 4-4 4M3 19h2c2 0 3-1 5-4m4-6c2-3 3-4 5-4h2m-4-4 4 4-4 4"/>',
+  '<path d="m12 2 8 3v6q0 6-8 11-8-5-8-11V5zM8 11l3 3 5-5"/>',
+  '<path d="M4 20v-6m5 6V5m5 15V9m5 11V2"/>',
+  '<path d="M3 3v17h18M6 14l5-6 4 3 6-7"/>'
+];
+const symbol = body => `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const readings=["ord_102 · $85","3 source rows","3 pairs","ord_902 ≠ ord_102","$285 = $285","1 mismatch"];
+// Reduced motion and WebGL failure still have a distinct diagram for each stage.
+function diagram(){
+  const shape = (n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join("");
+  const rows = (mismatch)=>shape(3,i=>`<g transform="translate(0 ${(i-1)*53})" stroke="${i===1&&mismatch?'var(--warn)':'currentColor'}">
+    <rect x="-104" y="-14" width="55" height="28" rx="4"/><rect x="49" y="-14" width="55" height="28" rx="4"/>
+    <path d="M-49 0H49" ${i===1&&mismatch?'stroke-dasharray="4 5"':''}/>
+    <path d="M-93 0h31M60 0h${mismatch&&i===1?19:31}"/></g>`);
+  const figures=[
+    shape(3,i=>`<ellipse cx="0" cy="${(i-1)*49}" rx="87" ry="26"/><ellipse cx="0" cy="${(i-1)*49}" rx="68" ry="16" stroke-dasharray="2 3"/>`),
+    rows(false),rows(true),
+    shape(2,i=>`<g transform="translate(${i?61:-61} 0)"><circle r="46"/><text y="6">$285</text></g>`),
+    [125,85,75].map((amount,i)=>`<rect x="${i*62-83}" y="${63-amount}" width="42" height="${amount}"/><text x="${(i-1)*62}" y="${53-amount}">$${amount}</text>`).join("")
+  ];
+  return `<svg viewBox="-150 -110 300 220" class="fallback" fill="none" stroke="currentColor" aria-hidden="true">${figures.map((body,i)=>`<g data-formation="${i+1}">${body}</g>`).join("")}</svg>`;
 }
+
 export function pipeline(){
-  return `<figure class="scope" aria-label="Explore the data pipeline">
+  return `<figure class="scope" aria-label="Explore the data pipeline" data-index="0">
   <div class="universe">
-    <picture><source media="(max-width: 760px)" srcset="/assets/images/cosmos-small.webp"><img class="still" alt="" width="1430" height="1040" src="/assets/images/cosmos.webp" fetchpriority="high"></picture>
+    <picture><source media="(max-width: 760px)" srcset="/assets/images/cosmos-small.webp"><img class="still" data-render="dark" alt="" width="1430" height="1040" src="/assets/images/cosmos.webp" data-day="/assets/images/cosmos-light.webp" data-day-small="/assets/images/cosmos-light-small.webp" fetchpriority="high"></picture>
     <canvas aria-hidden="true" data-module="/assets/js/cosmos.mjs"></canvas>
     <svg class="orbit" viewBox="-220 -160 440 320" fill="none" aria-hidden="true">
-      <g stroke="currentColor" stroke-width=".32" transform="rotate(-25.21)">
-        <ellipse rx="187" ry="88" opacity=".65" stroke-dasharray="1 2"/>
-        <ellipse rx="174" ry="78" opacity=".8"/>
-        <ellipse rx="205" ry="93" opacity=".35"/>
-        <ellipse rx="164" ry="69" opacity=".44"/>
+      <g stroke="currentColor" stroke-width=".35" transform="rotate(-27)">
+        <ellipse rx="203" ry="85" opacity=".6"/>
+        <ellipse rx="212" ry="92" stroke-dasharray=".5 3.5"/>
+        <ellipse rx="179" ry="142" opacity=".45" stroke-dasharray="1 4"/>
+        <circle cx="203" r="2" fill="currentColor"/>
       </g>
-      <circle r="119" stroke="currentColor" stroke-dasharray=".35 4" opacity=".62"/>
-      <path d="M-116 -92h8m-4 -4v8M150 86h8m-4 -4v8M-150 -45h5m-2.5 -2.5v5M108 116h5m-2.5 -2.5v5" stroke="currentColor" stroke-width=".65"/>
+      <path d="M-141 -96h7m-3.5 -3.5v7M150 86h8m-4 -4v8M-175 -49h6m-3 -3v6M112 115h6m-3 -3v6" stroke="currentColor" stroke-width=".65"/>
     </svg>
-    ${phases.map(waypoint).join("")}
+    ${diagram()}
+    <div class="reading" aria-hidden="true">${readings.map((r,i)=>`<span ${i?'hidden':''}>${r}</span>`).join("")}</div>
+    <button class="reset" hidden aria-label="Reset sculpture and return to ingestion" title="Reset sculpture">${symbol('<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>')}</button>
+    <span class="drag" hidden>${symbol('<path d="M2 12h20m-4-4 4 4-4 4M6 8l-4 4 4 4"/>')} Drag to rotate</span>
   </div>
   <figcaption class="stage-panel">
-    <div class="step-controls" hidden>
-      <button aria-label="Previous stage">←</button><button aria-label="Next stage">→</button>
+    <div class="track" role="group" aria-label="Processing stages">
+    ${stages.map(([name],i)=>`<button class="node" aria-label="${name}" aria-pressed="${!i}" aria-controls="stage-${i}" disabled>${symbol(symbols[i])}<span>${name}</span></button>`).join('<i aria-hidden="true"></i>')}
     </div>
     <div class="stage-copy" aria-live="polite" aria-atomic="true">
-    ${stages.map(([name,desc],i)=>`<div id="stage-${i}" ${i?"hidden":""}><b><small>0${i+1} / 06</small> ${name}</b><span>${desc}</span></div>`).join("")}
+    ${stages.map(([name,desc],i)=>`<div id="stage-${i}" ${i?"hidden":""}><b><small>0${i+1} / 06</small> <span>${name}</span></b><span>${desc}</span></div>`).join("")}
+    </div>
+    <a class="trace-link" href="#compare-orders">Synthetic order <span>·</span> Prooflane ↗</a>
+    <div class="step-controls" hidden>
+      <button aria-label="Previous stage">${symbol('<path d="M21 12H3m7 7-7-7 7-7"/>')}</button><button aria-label="Next stage">${symbol('<path d="M3 12h18m-7-7 7 7-7 7"/>')}</button>
     </div>
     <noscript><details><summary>All stages</summary>${stages.slice(1).map(([name,desc])=>`<p>${name} · ${desc}</p>`).join('')}</details></noscript>
   </figcaption></figure>`;
@@ -37,33 +64,30 @@ export function pipeline(){
 const arrow=`<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" stroke="currentColor" fill="none" stroke-width="2"/></svg>`;
 const links=slug=>`<a href="/projects/${slug}/">${caseProjects.find(p=>p.slug===slug).title} ${arrow}</a>`;
 export function skills(){
-  const coords=disciplines.map((_,i)=>{
-    const angle=2*Math.PI*i/7-Math.PI/2;
-    return [50+Math.cos(angle)*35,50+Math.sin(angle)*37];
-  });
   return `<section id="skills" class="wrap ruled">
   <div class="section-title"><h2>Skills</h2><a class="textlink" href="#github">Repositories ↓</a></div>
   <div class="network" hidden>
-    <div class="constellation">
-      <svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke-width=".2">
-        <circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="45" stroke-dasharray=".45 1.8"/>
-        <circle cx="50" cy="50" r="16"/>
-        ${coords.map(([x,y])=>`<path d="M50 50Q${x} 50 ${x} ${y}"/>`).join("")}
-      </svg>
-      <div class="core">AM</div>
-      ${disciplines.map(([name,,slug],i)=>`<button style="left:${coords[i][0]}%;top:${coords[i][1]}%" data-target="${slug}" aria-pressed="${i===0}">${name}</button>`).join("")}
+    <div class="clusters" role="group" aria-label="Skill categories">
+    ${disciplines.map(([name],i)=>`<button aria-pressed="${i===0}"><small>0${i+1}</small>${name}</button>`).join("")}
     </div>
+    <svg class="branches" viewBox="0 0 120 400" preserveAspectRatio="none" aria-hidden="true">
+     ${disciplines.map((_,i)=>`<path d="M0 ${25+i*50}C60 ${25+i*50} 60 200 120 200"/>`).join("")}
+    </svg>
     <div class="skill-detail" aria-live="polite">
       ${disciplines.map(([name,tools,slug],i)=>`<div ${i?"hidden":""}>
-        <span class="index">0${i+1} / 07</span><h3>${name}</h3>
-        <p>${skillNotes[i][0]}</p><p class="stack">${tools}</p>
+        <span class="index">${name}</span>
+        <div class="technologies" role="group" aria-label="Select a technology">
+          ${tools.split(" · ").map((t,j)=>`<button aria-pressed="${j===0}" data-note="${skillNotes[i][j+2]}">${t}</button>`).join("")}
+        </div>
+        <p class="relationship">${skillNotes[i][2]}</p>
+        <p>${skillNotes[i][0]}</p>
         <div class="skill-example"><small>Related project</small>${links(slug)}</div>
-${skillNotes[i][1] ? `<a class="job-link" href="#role-${skillNotes[i][1]}">View related experience ↓</a>`:""}
+        ${skillNotes[i][1] ? `<a class="job-link" href="#role-${skillNotes[i][1]}">View related experience ↑</a>`:""}
       </div>`).join("")}
     </div>
   </div>
   <details class="example" open><summary>Skills and project examples</summary>
-    ${disciplines.map(([name,tools,slug])=>`<p><strong>${name}</strong> · ${tools} · ${links(slug)}</p>`).join("")}
+    ${disciplines.map(([name,tools,slug],i)=>`<p><strong>${name}</strong> · ${tools} · ${links(slug)}</p><p>${skillNotes[i][0]}</p>`).join("")}
   </details></section>`;
 }
 
@@ -77,6 +101,6 @@ export function repositories(){
   <output class="month">Jun 2025 – Dec 2026</output>
   <p>My non-merge commits to <a href="${site.github}/Personal-Portfolio/commits/183ee02570bbda21e0d9cc0ad963c0939fc2f4b1/">this portfolio</a> through Dec 14, 2026.</p></div>
   <div class="repos"><div class="repo-filters" hidden><input type="search" aria-label="Search repositories" placeholder="Search repositories…"><label><span class="sr">Technology</span> <select><option value="">All technologies</option>${[...new Set(projects.flatMap(p=>p.stack))].sort().map(t=>`<option>${t}</option>`).join("")}</select></label></div><output class="found" hidden></output>
-  <div class="results">${projects.map(p=>`<a href="${p.repo}" data-stack="${p.stack.join('|')}"><small>${p.category}</small><b>${p.title} ${arrow}</b><span>${p.summary}</span><small>${p.stack.join(' · ')}</small></a>`).join("")}</div></div>
+  <div class="results" tabindex="0" role="region" aria-label="Filtered repositories">${projects.map(p=>`<a href="${p.repo}" data-stack="${p.stack.join('|')}"><small>${p.featured?"Featured work · ":""}${p.category}</small><b>${p.title} ${arrow}</b><span>${p.summary}</span><small>${p.stack.join(' · ')}</small></a>`).join("")}</div></div>
   </div></section>`;
 }

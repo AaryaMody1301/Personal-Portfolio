@@ -1,6 +1,6 @@
-# Data Universe
+# From Data to Decisions
 
-The homepage moves from an interactive globe to five inspectable projects, a reverse chronological timeline, skills, education and training, public code, then contact. Professional work is described separately from personal experiments. Keep illustrative and recorded evidence labelled.
+The homepage moves from an interactive data sculpture to five inspectable projects, a reverse chronological timeline, skills, education and training, public code, then contact. Professional work is described separately from personal experiments. Keep illustrative and recorded evidence labelled.
 
 ## Identity and layout
 
@@ -11,13 +11,13 @@ The homepage moves from an interactive globe to five inspectable projects, a rev
 
 ## Pipeline and controls
 
-The six selectable waypoints trace ingestion, storage, transformation, validation, analytics and visualization. Select a point, use the arrow keys on a point, or step through the explanations with the previous and next buttons. Drag the globe to rotate it. Vertical swipes still scroll the document. The orbit and its points are illustrative.
+The six selectable waypoints trace ingestion, storage, transformation, validation, analytics and visualization. Select a point, use the arrow keys on a point, or step through the explanations with the previous and next buttons. Drag the sculpture to rotate it. Vertical swipes still scroll the document. The knot depicts the path of the synthetic Prooflane records. The final bars use source order amounts, in dollars.
 
-`src/controls.mjs` requests the renderer when the opening scene is visible, motion is enabled and the browser has idle time. The hashed `src/cosmos.mjs` module draws procedural terrain and stream geometry in WebGL. It renders in a dedicated worker on browsers that support transferring the canvas. Other browsers can render on the main thread. A matching static first frame supports reduced motion, missing WebGL and context loss. The labels and controls are HTML. Keep essential text independent of graphics.
+`src/controls.mjs` requests the renderer when the opening scene is visible, motion is enabled and the browser has idle time. The hashed `src/cosmos.mjs` module draws procedural strand and stream geometry in WebGL. It renders in a dedicated worker on browsers that support transferring the canvas. Other browsers can render on the main thread. A matching static first frame supports reduced motion, missing WebGL and context loss. The labels and controls are HTML. Keep essential text independent of graphics.
 
 Run `node scripts/render-cosmos.mjs` after geometry changes with Playwright Chromium installed. Run `node scripts/project-art.mjs` for project illustration changes. These offline steps regenerate the local WebP originals. Commit both sizes and run `npm run build` to refresh social previews, page markup and asset hashes. Production hosting only needs the static package.
 
-The system motion preference applies until overridden in the footer. Suspend rendering offscreen and in background tabs. Keep focus visible, respect zoom and check widths of 320, 360, 390, 430, 768, 1024, 1440 and 1920 CSS pixels, both themes and no-script browsing.
+The system motion preference applies until overridden in the header or footer. Suspend rendering offscreen and in background tabs. Keep focus visible, respect zoom and check widths of 320, 360, 390, 430, 768, 1024, 1440 and 1920 CSS pixels, both themes and no-script browsing.
 
 ## Evidence
 

@@ -1,55 +1,76 @@
-var _=`
+var I=`
 precision highp float;
 attribute vec4 point;
 attribute vec3 style;
-uniform vec4 camera;
-uniform vec4 clock;
-uniform vec2 focus;
+uniform vec4 camera,clock,stage;
 varying vec3 color;
 varying float softness;
-mat2 turn(float t) {
-  return mat2(cos(t),sin(t),-sin(t),cos(t));
+mat2 turn(float t){return mat2(cos(t),sin(t),-sin(t),cos(t));}
+const float tau=6.2831853;
+vec3 path(float u){
+  return vec3(.49*(sin(u)+2.*sin(2.*u)),.410*(cos(u)-2.*cos(2.*u))+.04,-.77*sin(3.*u));
+}
+vec3 formation(float id,float u,float v,float h,float group){
+  if(id<.5){
+    vec3 axis=normalize(path(u+.003)-path(u-.003));
+    vec3 normal=normalize(vec3(-axis.y,axis.x,0.));
+    vec3 binormal=cross(axis,normal);
+    float twist=2.5*u+.65+.14*sin(clock.x*.48);
+    float width=.31+.097*cos(u*3.+.5);
+    vec2 profile=turn(twist)*vec2(cos(v)*width,sin(v)*.15+.095*cos(2.*v));
+    return path(u)+(normal*profile.x+binormal*profile.y)*h;
+  }
+  float r=1.18+.37*cos(v)*h;
+  float band=group-1.;
+  if(id<1.5)return vec3(r*cos(u),.53*band+.42*r*sin(u)+.02*h*sin(v),r*sin(u));
+  if(id<2.5)return vec3(1.46*cos(u),.56*sin(2.*u+band*1.65)+.24*h*sin(v),sin(u)+.24*cos(v));
+  if(id<3.5)return vec3(r*cos(u),.48*r*sin(u)+band*.32, r*sin(u))+step(1.5,group)*vec3(.31,.34,0.);
+  if(id<4.5)return vec3((group-1.)*1.07+.44*cos(u)*h,.48-.36*group+.32*sin(u)+.39*sin(v),.42*cos(v));
+  // Three bars encode $125, $85 and $75 on a common zero baseline.
+  float value=group<.5?125.:group<1.5?85.:75.;
+  return vec3(band*.95+.345*h*cos(v),1.-value*.016*u/tau,.36*h*sin(v));
 }
 void main(){
+  float t=clock.x,u=point.x,v=point.y,group=style.z;
+  float size=style.x,power=style.y;
   vec3 p;
-  float size=style.x, power=style.y*clock.z;
-  float t=clock.x;
-  float tone=style.z;
-  if(point.w<0.5){
-    float lon=point.x+camera.x+t*.043,lat=point.y;
-    float h=point.z+.006*sin(lon*9.+t+lat*10.);
-    p=vec3(cos(lat)*sin(lon),sin(lat),cos(lat)*cos(lon))*h;
-    p.yz=turn(camera.y)*p.yz;
-    p.xy=turn(-.27)*p.xy;
-    float fresnel=pow(1.-abs(p.z),2.);
-    float key=max(0.,dot(p,normalize(vec3(-.6+camera.z,-.8+camera.w,.34))));
-    power*=smoothstep(-.48,.03,p.z)*(.64+fresnel*1.11+key*.79);
-    tone+=.26*p.y+.17*p.x;
-    size*=.91+max(p.z,0.)*.22;
+  float tone;
+  if(point.w<2.5){
+    u=mod(u+t*(point.w>1.5?.36:.021),tau);
+    vec3 a=formation(stage.x,u,v,point.z,group);
+    vec3 b=formation(stage.y,u,v,point.z,group);
+    p=mix(a,b,stage.z);
+    p.yz=turn(camera.y+.06*sin(t*.36))*p.yz;
+    p.xz=turn(camera.x+.13*sin(t*.24))*p.xz;
+    p.xy=turn(.52*(1.-smoothstep(0.,1.,mix(stage.x,stage.y,stage.z))))*p.xy;
+    float key=dot(p,vec3(.31+camera.z*.35,-.32+camera.w*.35,.71));
+    float glint=pow(.5+.5*sin(4.*u-t*1.3+v*.32),8.);
+    power*=clock.z*(.44+.94*smoothstep(-.9,.8,p.z)+.42*glint);
+    power*=.87+.33*key;
+    tone=.49+p.x*.26+p.y*.18+.13*cos(v+u*3.);
+    if(stage.y==3.&&group>1.5){tone=mix(tone,1.55,stage.z);}
     p*=clock.w;
-  }else if(point.w<2.5){
-    float a=point.x+t*(point.w<1.5?.024:.145);
-    float r=point.y;
-    p=vec3(r*cos(a),r*sin(a)*point.z,r*sin(a)*sqrt(1.-point.z*point.z));
-    p.xy=turn(-.44+camera.z*.042+camera.w*.035)*p.xy;
-    if(p.z<0.) power*=mix(.025,.89,smoothstep(.94,1.06,length(p.xy)));
-    if(point.w>1.5)power*=.4+pow(.5+.5*cos(a*6.-t*2.),4.)*1.5;
-    tone+=.35*sin(2.*a+t*.09);
+  }else if(point.w<3.5){
+    // The input ribbon passes behind the knot.
+    float x=mod(point.x+t*.29,4.4)-2.2;
+    p=vec3(x,.31*sin(2.6*x+v)+.2-.21*x+point.z,-1.25);
+    power*=1.-smoothstep(.36,1.,abs(x)*-.6+1.35);
+    tone=.5+.24*x;
   }else{
     p=point.xyz;
+    tone=.5+.24*p.x;
   }
-  p.xy+=vec2(camera.z,camera.w)*p.z*.043;
-  power*=1.+.85*exp(-dot(p.xy-focus,p.xy-focus)*6.);
-  vec3 cyan=vec3(.05,.67,1.);
-  vec3 blue=vec3(.105,.265,1.);
-  vec3 violet=vec3(.53,.16,1.);
-  vec3 ink=mix(mix(cyan,blue,smoothstep(.04,.52,tone)),violet,smoothstep(.46,.9,tone));
-  color=mix(ink,vec3(.80,.95,1.),smoothstep(1.05,1.65,power)*.73)*power;
+  p.xy+=camera.zw*p.z*.066;
+  vec3 cyan=vec3(.017,.82,1.),blue=vec3(.063,.22,1.),uv=vec3(.55,.158,1.);
+  vec3 ink=mix(mix(cyan,blue,smoothstep(.01,.49,tone)),uv,smoothstep(.48,.97,tone));
+  if(tone>1.2)ink=vec3(1.,.28,.075);
+  ink=mix(ink,vec3(.76,.99,1.),smoothstep(.93,2.,power)*.77);
+  if(stage.w>.5)ink=1.-mix(ink*.68,vec3(.02,.06,.34),.44);
+  color=ink*power*min(1.,size*clock.y);
   gl_Position=vec4(p.x*.454545,-p.y*.625,0.,1.);
   gl_PointSize=max(1.,size*clock.y);
-  color*=min(1.,size*clock.y);
   softness=step(5.,size);
-}`,T=`
+}`,N=`
 precision mediump float;
 varying vec3 color;
 varying float softness;
@@ -58,4 +79,4 @@ void main(){
   float d=dot(uv,uv);
   float f=mix(1.-smoothstep(.06,1.,d),exp(-5.*d),softness);
   gl_FragColor=vec4(color*f,1.);
-}`;function C(e){let d=6809,t=()=>(d=d*16807%2147483647)/2147483647,f=Math.PI*2,l=[],m=e?124:204,v=e?316:560;for(let c=0;c<m;c++){let o=(c/(m-1)-.5)*Math.PI,i=Math.ceil(v*Math.cos(o));for(let s=0;s<i;s++){let r=s/i*f,u=Math.sin(4*r+2*Math.sin(o*4))+Math.sin(6*o+Math.sin(r*3)),p=Math.sin(9*o+2*u+Math.cos(3*r))+Math.cos(6*r+o*4),n=o+Math.cos(o)*(.038*p+.05*u),a=1+(.032*u+.015*p)*Math.cos(o),y=.23+Math.pow(.5+.5*Math.cos(p*2.75+o*4),4)*.78+t()*.34;l.push(r,n,a,0,1.35+t()*.95,y,.42+.16*p+.11*u),t()<.067&&l.push(r,n,a+t()*.12,0,1+t()*2.4,t()*.91,.45),t()<.022&&l.push(r,n,a,0,22,.14,.27)}}for(let c=0;c<62;c++){let o=c<40,i=o?1.74+(t()-.5)*.105:1.25+t()*.92,s=o?.405+t()*.087:.22+t()*.46,r=(o?750:480)*(e?.55:1);for(let u=0;u<r;u++){let p=(u+t())/r*f,n=o?Math.pow(t(),4)*.092:0,a=o?.21+t()*.35:.23;l.push(p,i+n,s+n*.3,1,o?1.42:1,a,.45+c*.004),t()<.034&&l.push(p,i+n,s,2,1+t()*2.9,1.4,.44),o&&t()<.064&&l.push(p,i,s,1,23,.12,.3)}}for(let c=0;c<1450;c++){let o=t()*4.4-2.2,i=t()*3.2-1.6;o*o+i*i<1.04||l.push(o,i,t()*3-1.5,3,t()*2+.45,.25+t()*.66,t())}return new Float32Array(l)}function A(e,d){let t=e.createProgram();for(let[o,i]of[[e.VERTEX_SHADER,_],[e.FRAGMENT_SHADER,T]]){let s=e.createShader(o);e.shaderSource(s,i),e.compileShader(s),e.attachShader(t,s),e.deleteShader(s)}if(e.linkProgram(t),!e.getProgramParameter(t,e.LINK_STATUS))throw Error(e.getProgramInfoLog(t));e.useProgram(t);let f=C(d),l=e.createBuffer();e.bindBuffer(e.ARRAY_BUFFER,l),e.bufferData(e.ARRAY_BUFFER,f,e.STATIC_DRAW);for(let[o,i,s]of[["point",4,0],["style",3,16]]){let r=e.getAttribLocation(t,o);e.enableVertexAttribArray(r),e.vertexAttribPointer(r,i,e.FLOAT,!1,28,s)}let[m,v,c]=["camera","clock","focus"].map(o=>e.getUniformLocation(t,o));return e.enable(e.BLEND),e.blendFunc(e.ONE,e.ONE),{draw(o,i,s,r,u,p,n,a){let w=e.drawingBufferWidth;e.viewport(0,0,w,e.drawingBufferHeight),e.clear(e.COLOR_BUFFER_BIT),e.uniform4f(m,i,s,r,u),e.uniform4f(v,o,w/1080,d?2:1,a),e.uniform2f(c,p,n),e.drawArrays(e.POINTS,0,f.length/7)},dispose(){e.deleteBuffer(l),e.deleteProgram(t)}}}function k(e,d){let t=e.getContext("webgl",{alpha:!1,antialias:!1,depth:!1,powerPreference:"low-power"});if(!t)return()=>{};let f,l,m=0,v=!1,c=!1,o=!1,i=0,s=0,r=0,u=0,p=0,n=0,a=1,w=-4,y=0,b={width:0,small:!1,vx:0,vy:0,spin:0,pitch:0,scroll:0};function M(){let h=Math.round(b.width*a);h>0&&h!==e.width&&(e.width=h,e.height=Math.round(h*8/11))}function L(h){let E=m?Math.min(80,h-m):16;m=h,p+=E*.001,E>29&&p>1&&a===1&&++n>10&&(a=.82,M(),b.small||(f.dispose(),f=A(t,!0)));let{vx:P,vy:R,spin:F,pitch:S,scroll:g,focusX:B,focusY:O}=b,x=1-Math.exp(-E*.006);i+=(P-i)*x,s+=(R-s)*x,r+=(F+i*.19+g*.32-r)*x,u+=(S+s*.12-g*.13-u)*x,w+=(B-w)*x,y+=(O-y)*x,f.draw(p,r,u,i,s,w,y,1-g*.16),o||(o=!0,d(!0)),l=requestAnimationFrame(L)}function z(){cancelAnimationFrame(l),m=0,!(c||!v)&&(M(),f||(f=A(t,b.small||a<1)),l=requestAnimationFrame(L))}return e.addEventListener("webglcontextlost",h=>{h.preventDefault(),c=!0,f=null,o=!1,d(!1),z()}),e.addEventListener("webglcontextrestored",()=>{c=!1,z()}),h=>{Object.assign(b,h),h.width&&M(),h.visible!==void 0&&(v=h.visible,z()),h.dispose&&(f?.dispose(),f=null,o=!1)}}if(typeof document>"u"&&typeof self<"u"){let e;self.onmessage=({data:d})=>{d.canvas?e=k(d.canvas,t=>self.postMessage(t)):e(d)}}function I(e){let d=document.documentElement,t=e.closest(".scope"),f=()=>d.dataset.motion==="full",l=!1,m=!1,v=0,c=0,o,i;function s(n){m=n,e.classList.toggle("live",m&&f())}if(e.transferControlToOffscreen&&window.Worker){let n=new Worker(e.dataset.module,{type:"module"});n.onmessage=({data:w})=>s(w),n.onerror=()=>{s(!1),n.terminate()};let a=e.transferControlToOffscreen();n.postMessage({canvas:a},[a]),i=w=>n.postMessage(w)}else i=k(e,s);function r(){let n=t.querySelector("[aria-pressed=true]");i({spin:v,focusX:Number(n.dataset.x),focusY:Number(n.dataset.y)})}function u(){i({width:Math.min(1584,Math.round(e.clientWidth*Math.min(2,devicePixelRatio))),small:innerWidth<720})}function p(){s(m),i({visible:f()&&l&&!document.hidden,scroll:Math.min(1,scrollY/innerHeight)})}e.addEventListener("pointerdown",n=>{f()&&(e.setPointerCapture(n.pointerId),o=[n.clientX,n.clientY,v,c])}),e.addEventListener("lostpointercapture",()=>{o=null}),e.addEventListener("pointermove",n=>{if(!f())return;let a=e.getBoundingClientRect(),w=(n.clientX-a.left)/a.width*2-1,y=(n.clientY-a.top)/a.height*2-1;o&&(v=o[2]+(n.clientX-o[0])*6/a.width,c=Math.max(-1,Math.min(1,o[3]+(n.clientY-o[1])*3/a.height))),i({vx:w,vy:y,spin:v,pitch:c})}),e.addEventListener("pointerleave",()=>i({vx:0,vy:0})),t.addEventListener("stage",n=>{v+=n.detail*.41,r()}),r(),u(),window.addEventListener("scroll",()=>{l&&i({scroll:Math.min(1,scrollY/innerHeight)})},{passive:!0}),new IntersectionObserver(([n])=>{l=n.isIntersecting,p()}).observe(e),new ResizeObserver(u).observe(e),new MutationObserver(p).observe(d,{attributeFilter:["data-motion"]}),document.addEventListener("visibilitychange",p),window.addEventListener("pagehide",()=>{i({visible:!1,dispose:!0}),s(!1)}),window.addEventListener("pageshow",p)}function Y(e){let d=e.getContext("webgl",{alpha:!1,depth:!1,antialias:!1,preserveDrawingBuffer:!0}),t=A(d,!1);return t.draw(0,0,0,0,0,-1.62,.46,1),t.dispose(),e.toDataURL("image/webp",.89)}export{Y as poster,I as start};
+}`;function U(e){let f=6809,t=()=>(f=f*16807%2147483647)/2147483647,a=2*Math.PI,c=[],m=e?84:147,h=e?650:1050;for(let r=0;r<m;r++){let o=a*(r+.4*t())/m,n=r%3,s=.32+t()**3*.83;for(let u=0;u<h;u++){let v=a*(u+t()*.51)/h,d=1+(t()-.5)*.03;c.push(v,o,d,0,1.83,s,n),t()<.036&&c.push(v,o,d,1,19,.09,n),t()<.058&&c.push(v,o,d+t()**3*.9,2,.8+t()*2.5,.45+t()**4*1.6,n),t()<7e-4&&c.push(v,o,d,2,5,2,n,v,o,d,2,29,.46,n)}}for(let r=0;r<(e?13:33);r++)for(let o=0;o<420;o++)c.push(4.4*t(),r*.025,(t()-.5)*.04,3,t()**8*3+1,.24,0);for(let r=0;r<1200;r++)c.push(4.4*t()-2.2,3.2*t()-1.6,t()*3-1.5,4,t()*2+.5,.26+t()*.7,0);return new Float32Array(c)}function R(e,f){let t=e.createProgram();for(let[o,n]of[[e.VERTEX_SHADER,I],[e.FRAGMENT_SHADER,N]]){let s=e.createShader(o);e.shaderSource(s,n),e.compileShader(s),e.attachShader(t,s),e.deleteShader(s)}if(e.linkProgram(t),!e.getProgramParameter(t,e.LINK_STATUS))throw Error(e.getProgramInfoLog(t));e.useProgram(t);let a=U(f),c=e.createBuffer();e.bindBuffer(e.ARRAY_BUFFER,c),e.bufferData(e.ARRAY_BUFFER,a,e.STATIC_DRAW);for(let[o,n,s]of[["point",4,0],["style",3,16]]){let u=e.getAttribLocation(t,o);e.enableVertexAttribArray(u),e.vertexAttribPointer(u,n,e.FLOAT,!1,28,s)}let[m,h,r]=["camera","clock","stage"].map(o=>e.getUniformLocation(t,o));return e.enable(e.BLEND),e.blendFunc(e.ONE,e.ONE),{draw(o,n,s,u,v,d,i,l,x,w){let b=e.drawingBufferWidth;e.viewport(0,0,b,e.drawingBufferHeight),e.clearColor(+w,+w,+w,1),e.clear(e.COLOR_BUFFER_BIT),e.blendEquation(w?e.FUNC_REVERSE_SUBTRACT:e.FUNC_ADD),e.uniform4f(m,n,s,u,v),e.uniform4f(h,o,b/1080,f?1.54:1,x),e.uniform4f(r,d,i,l,+w),e.drawArrays(e.POINTS,0,a.length/7)},dispose(){e.deleteBuffer(c),e.deleteProgram(t)}}}function T(e,f){let t=e.getContext("webgl",{alpha:!1,antialias:!1,depth:!1,powerPreference:"low-power"});if(!t)return()=>{};let a,c,m=0,h=!1,r=!1,o=!1,n=0,s=0,u=0,v=0,d=0,i=0,l=1,x=0,w=0,b=1,y={width:0,small:!1,vx:0,vy:0,spin:0,pitch:0,scroll:0};function E(){let p=Math.round(y.width*l);p>0&&p!==e.width&&(e.width=p,e.height=Math.round(p*8/11))}function F(p){let M=m?p-m:16,A=Math.min(80,M);m=p,d+=A*.001,A>33&&l===1&&++i>=5&&(l=.78,E(),y.small||(a.dispose(),a=R(t,!0)));let{vx:_,vy:C,spin:B,pitch:O,scroll:L,index:P,light:S}=y,g=1-Math.exp(-A*.006);n+=(_-n)*g,s+=(C-s)*g,u+=(B+n*.19+L*.32-u)*g,v+=(O+s*.12-L*.13-v)*g,P!==w&&(b>=.5&&(x=w),w=P,b=x===w?1:0),b=Math.min(1,b+M/720);let D=b*b*(3-2*b);a.draw(d,u,v,n,s,x,w,D,1-L*.16,S);let z=S?"light":"dark";o!==z&&(o=z,requestAnimationFrame(()=>{o===z&&f(z)})),c=requestAnimationFrame(F)}function k(){cancelAnimationFrame(c),m=0,!(r||!h)&&(E(),a||(a=R(t,y.small||l<1)),c=requestAnimationFrame(F))}return e.addEventListener("webglcontextlost",p=>{p.preventDefault(),r=!0,a=null,o=!1,f(!1),k()}),e.addEventListener("webglcontextrestored",()=>{r=!1,k()}),p=>{Object.assign(y,p),p.width&&E(),p.visible!==void 0&&(h=p.visible,k()),p.dispose&&(a?.dispose(),a=null,o=!1)}}if(typeof document>"u"&&typeof self<"u"){let e;self.onmessage=({data:f})=>{f.canvas?e=T(f.canvas,t=>self.postMessage(t)):e(f)}}function Y(e){let f=document.documentElement,t=e.closest(".scope"),a=()=>f.dataset.motion==="full",c=!1,m=!1,h=0,r=0,o,n;function s(i){m=i,e.classList.toggle("live",m===f.dataset.mode&&a())}if(e.transferControlToOffscreen&&window.Worker){let i=new Worker(e.dataset.module,{type:"module"});i.onmessage=({data:x})=>s(x),i.onerror=()=>{s(!1),i.terminate()};let l=e.transferControlToOffscreen();i.postMessage({canvas:l},[l]),n=x=>i.postMessage(x)}else n=T(e,s);function u(){s(m);let i=Number(t.dataset.index);n({spin:h,pitch:r,index:i,light:f.dataset.mode==="light"})}function v(){n({width:Math.min(1584,Math.round(e.clientWidth*Math.min(2,devicePixelRatio))),small:innerWidth<720})}function d(){s(m),n({visible:a()&&c&&!document.hidden,scroll:Math.min(1,scrollY/innerHeight)})}e.addEventListener("pointerdown",i=>{a()&&(e.setPointerCapture(i.pointerId),o=[i.clientX,i.clientY,h,r])}),e.addEventListener("lostpointercapture",()=>{o=null}),e.addEventListener("pointermove",i=>{if(!a())return;let l=e.getBoundingClientRect(),x=(i.clientX-l.left)/l.width*2-1,w=(i.clientY-l.top)/l.height*2-1;o&&(h=o[2]+(i.clientX-o[0])*6/l.width,r=Math.max(-1,Math.min(1,o[3]+(i.clientY-o[1])*3/l.height))),n({vx:x,vy:w,spin:h,pitch:r})}),e.addEventListener("pointerleave",()=>n({vx:0,vy:0})),t.addEventListener("stage",i=>{h=r=0,u()}),new MutationObserver(u).observe(f,{attributeFilter:["data-mode"]}),u(),v(),window.addEventListener("scroll",()=>{c&&n({scroll:Math.min(1,scrollY/innerHeight)})},{passive:!0}),new IntersectionObserver(([i])=>{c=i.isIntersecting,d()}).observe(e),new ResizeObserver(v).observe(e),new MutationObserver(d).observe(f,{attributeFilter:["data-motion"]}),document.addEventListener("visibilitychange",d),window.addEventListener("pagehide",()=>{n({visible:!1,dispose:!0}),s(!1)}),window.addEventListener("pageshow",d)}function W(e,f=!1,t=0){let a=e.getContext("webgl",{alpha:!1,depth:!1,antialias:!1,preserveDrawingBuffer:!0}),c=R(a,!1);return c.draw(0,0,0,0,0,t,t,1,1,f),c.dispose(),e.toDataURL("image/webp",.89)}export{W as poster,Y as start};

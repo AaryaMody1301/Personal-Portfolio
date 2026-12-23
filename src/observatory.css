@@ -54,11 +54,6 @@ body {overflow-wrap:break-word}
 .email {transition:translate .2s ease-out}
 @keyframes enter { from {translate:0 5px} }
 [data-motion=full] .case-intro,[data-motion=full] .palette[open] {animation:enter .24s ease-out}
-.history {overflow:auto}
-.history button {min-width:24px}
-@media(max-width:1200px){
-  .history {display:grid;height:210px;grid-template-columns:repeat(10,1fr);grid-template-rows:1fr 1fr;gap:12px 3px}
-}
 .lineage {display:grid;grid-template-columns:47% 16% 37%;margin:0 auto 25px;max-width:600px;gap:10px 0;font-size:clamp(12px,2vw,15px)}
 .lineage div {border:1px solid var(--hair);padding:9px;border-radius:9px;align-self:center;overflow-wrap:anywhere}
 .lineage div:nth-child(2){grid-row:2}

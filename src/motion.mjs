@@ -12,7 +12,15 @@ export function initializeMotion() {
     return choice === "reduced" || (choice === "system" && system.matches);
   }
 
+  const pause=document.querySelector(".pause");
+  pause.hidden=false;
+  pause.addEventListener("click",()=>{
+    preference.value=reduced()?"full":"reduced";
+    preference.dispatchEvent(new Event("change"));
+  });
   function configure() {
+    pause.setAttribute("aria-label",reduced()?"Play motion":"Pause motion");
+    pause.title=pause.getAttribute("aria-label");
     document.documentElement.dataset.motion = reduced() ? "reduced" : "full";
     document.documentElement.dataset.motionReady = "true";
     preference.value = choice;

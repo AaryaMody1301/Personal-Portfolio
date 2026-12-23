@@ -127,7 +127,7 @@ try {
       }
       await page.goto(baseURL);
       await captureState(page);
-      await page.locator("#work-prooflane .try summary").click();
+      await page.locator("#work-prooflane .trace").scrollIntoViewIfNeeded();
       for (const tab of ["total", "ids"]) {
         await page.locator(`[data-tab="${tab}"]`).click();
         await page
@@ -178,7 +178,7 @@ try {
     await hold();
     await page.getByRole("button", {name:"Transformation"}).click();
     await hold();
-    await page.locator("#work-prooflane .try summary").click();
+    await page.locator("#work-prooflane .trace").scrollIntoViewIfNeeded();
     await page.locator('[data-tab="total"]').click();
     await hold();
     for (const path of casePages) {

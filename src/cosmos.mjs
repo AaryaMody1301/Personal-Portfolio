@@ -1,55 +1,76 @@
-// Positions use sphere radii. The camera is orthographic, positive Z faces the viewer.
-// Longitude, latitude and radius for the globe. Phase, orbit radius and tilt for streams.
+// Each point keeps its strand and phase as the pipeline changes shape.
+// Coordinates span 4.4 by 3.2 scene units. Positive Z faces the reader.
 const vertex = `
 precision highp float;
 attribute vec4 point;
 attribute vec3 style;
-uniform vec4 camera;
-uniform vec4 clock;
-uniform vec2 focus;
+uniform vec4 camera,clock,stage;
 varying vec3 color;
 varying float softness;
-mat2 turn(float t) {
-  return mat2(cos(t),sin(t),-sin(t),cos(t));
+mat2 turn(float t){return mat2(cos(t),sin(t),-sin(t),cos(t));}
+const float tau=6.2831853;
+vec3 path(float u){
+  return vec3(.49*(sin(u)+2.*sin(2.*u)),.410*(cos(u)-2.*cos(2.*u))+.04,-.77*sin(3.*u));
+}
+vec3 formation(float id,float u,float v,float h,float group){
+  if(id<.5){
+    vec3 axis=normalize(path(u+.003)-path(u-.003));
+    vec3 normal=normalize(vec3(-axis.y,axis.x,0.));
+    vec3 binormal=cross(axis,normal);
+    float twist=2.5*u+.65+.14*sin(clock.x*.48);
+    float width=.31+.097*cos(u*3.+.5);
+    vec2 profile=turn(twist)*vec2(cos(v)*width,sin(v)*.15+.095*cos(2.*v));
+    return path(u)+(normal*profile.x+binormal*profile.y)*h;
+  }
+  float r=1.18+.37*cos(v)*h;
+  float band=group-1.;
+  if(id<1.5)return vec3(r*cos(u),.53*band+.42*r*sin(u)+.02*h*sin(v),r*sin(u));
+  if(id<2.5)return vec3(1.46*cos(u),.56*sin(2.*u+band*1.65)+.24*h*sin(v),sin(u)+.24*cos(v));
+  if(id<3.5)return vec3(r*cos(u),.48*r*sin(u)+band*.32, r*sin(u))+step(1.5,group)*vec3(.31,.34,0.);
+  if(id<4.5)return vec3((group-1.)*1.07+.44*cos(u)*h,.48-.36*group+.32*sin(u)+.39*sin(v),.42*cos(v));
+  // Three bars encode $125, $85 and $75 on a common zero baseline.
+  float value=group<.5?125.:group<1.5?85.:75.;
+  return vec3(band*.95+.345*h*cos(v),1.-value*.016*u/tau,.36*h*sin(v));
 }
 void main(){
+  float t=clock.x,u=point.x,v=point.y,group=style.z;
+  float size=style.x,power=style.y;
   vec3 p;
-  float size=style.x, power=style.y*clock.z;
-  float t=clock.x;
-  float tone=style.z;
-  if(point.w<0.5){
-    float lon=point.x+camera.x+t*.043,lat=point.y;
-    float h=point.z+.006*sin(lon*9.+t+lat*10.);
-    p=vec3(cos(lat)*sin(lon),sin(lat),cos(lat)*cos(lon))*h;
-    p.yz=turn(camera.y)*p.yz;
-    p.xy=turn(-.27)*p.xy;
-    float fresnel=pow(1.-abs(p.z),2.);
-    float key=max(0.,dot(p,normalize(vec3(-.6+camera.z,-.8+camera.w,.34))));
-    power*=smoothstep(-.48,.03,p.z)*(.64+fresnel*1.11+key*.79);
-    tone+=.26*p.y+.17*p.x;
-    size*=.91+max(p.z,0.)*.22;
+  float tone;
+  if(point.w<2.5){
+    u=mod(u+t*(point.w>1.5?.36:.021),tau);
+    vec3 a=formation(stage.x,u,v,point.z,group);
+    vec3 b=formation(stage.y,u,v,point.z,group);
+    p=mix(a,b,stage.z);
+    p.yz=turn(camera.y+.06*sin(t*.36))*p.yz;
+    p.xz=turn(camera.x+.13*sin(t*.24))*p.xz;
+    p.xy=turn(.52*(1.-smoothstep(0.,1.,mix(stage.x,stage.y,stage.z))))*p.xy;
+    float key=dot(p,vec3(.31+camera.z*.35,-.32+camera.w*.35,.71));
+    float glint=pow(.5+.5*sin(4.*u-t*1.3+v*.32),8.);
+    power*=clock.z*(.44+.94*smoothstep(-.9,.8,p.z)+.42*glint);
+    power*=.87+.33*key;
+    tone=.49+p.x*.26+p.y*.18+.13*cos(v+u*3.);
+    if(stage.y==3.&&group>1.5){tone=mix(tone,1.55,stage.z);}
     p*=clock.w;
-  }else if(point.w<2.5){
-    float a=point.x+t*(point.w<1.5?.024:.145);
-    float r=point.y;
-    p=vec3(r*cos(a),r*sin(a)*point.z,r*sin(a)*sqrt(1.-point.z*point.z));
-    p.xy=turn(-.44+camera.z*.042+camera.w*.035)*p.xy;
-    if(p.z<0.) power*=mix(.025,.89,smoothstep(.94,1.06,length(p.xy)));
-    if(point.w>1.5)power*=.4+pow(.5+.5*cos(a*6.-t*2.),4.)*1.5;
-    tone+=.35*sin(2.*a+t*.09);
+  }else if(point.w<3.5){
+    // The input ribbon passes behind the knot.
+    float x=mod(point.x+t*.29,4.4)-2.2;
+    p=vec3(x,.31*sin(2.6*x+v)+.2-.21*x+point.z,-1.25);
+    power*=1.-smoothstep(.36,1.,abs(x)*-.6+1.35);
+    tone=.5+.24*x;
   }else{
     p=point.xyz;
+    tone=.5+.24*p.x;
   }
-  p.xy+=vec2(camera.z,camera.w)*p.z*.043;
-  power*=1.+.85*exp(-dot(p.xy-focus,p.xy-focus)*6.);
-  vec3 cyan=vec3(.05,.67,1.);
-  vec3 blue=vec3(.105,.265,1.);
-  vec3 violet=vec3(.53,.16,1.);
-  vec3 ink=mix(mix(cyan,blue,smoothstep(.04,.52,tone)),violet,smoothstep(.46,.9,tone));
-  color=mix(ink,vec3(.80,.95,1.),smoothstep(1.05,1.65,power)*.73)*power;
+  p.xy+=camera.zw*p.z*.066;
+  vec3 cyan=vec3(.017,.82,1.),blue=vec3(.063,.22,1.),uv=vec3(.55,.158,1.);
+  vec3 ink=mix(mix(cyan,blue,smoothstep(.01,.49,tone)),uv,smoothstep(.48,.97,tone));
+  if(tone>1.2)ink=vec3(1.,.28,.075);
+  ink=mix(ink,vec3(.76,.99,1.),smoothstep(.93,2.,power)*.77);
+  if(stage.w>.5)ink=1.-mix(ink*.68,vec3(.02,.06,.34),.44);
+  color=ink*power*min(1.,size*clock.y);
   gl_Position=vec4(p.x*.454545,-p.y*.625,0.,1.);
   gl_PointSize=max(1.,size*clock.y);
-  color*=min(1.,size*clock.y);
   softness=step(5.,size);
 }`;
 const fragment=`
@@ -66,45 +87,23 @@ void main(){
 function geometry(small){
   let seed=6809;
   const random=()=>(seed=seed*16807%2147483647)/2147483647;
-  const tau=Math.PI*2, data=[];
-  const rings=small?124:204, columns=small?316:560;
-  for(let i=0;i<rings;i++){
-    const v=(i/(rings-1)-.5)*Math.PI;
-    const count=Math.ceil(columns*Math.cos(v));
+  const tau=2*Math.PI,data=[],tracks=small?84:147,count=small?650:1050;
+  for(let i=0;i<tracks;i++){
+    const v=tau*(i+.4*random())/tracks,group=i%3;
+    const bright=.32+random()**3*.83;
     for(let j=0;j<count;j++){
-      const u=j/count*tau;
-      const a=Math.sin(4*u+2*Math.sin(v*4))+Math.sin(6*v+Math.sin(u*3));
-      const b=Math.sin(9*v+2*a+Math.cos(3*u))+Math.cos(6*u+v*4);
-      const lat=v+Math.cos(v)*(.038*b+.05*a);
-      const radius=1+(.032*a+.015*b)*Math.cos(v);
-      const density=Math.pow(.5+.5*Math.cos(b*2.75+v*4),4);
-      const light=.23+density*.78+random()*.34;
-      data.push(u,lat,radius,0,1.35+random()*.95,light,.42+.16*b+.11*a);
-      if(random()<.067) data.push(u,lat,radius+random()*.12,0,1+random()*2.4,random()*.91,.45);
-      if(random()<.022) data.push(u,lat,radius,0,22,.14,.27);
+      const u=tau*(j+random()*.51)/count;
+      const h=1+(random()-.5)*.03;
+      data.push(u,v,h,0,1.83,bright,group);
+      if(random()<.036)data.push(u,v,h,1,19,.09,group);
+      if(random()<.058)data.push(u,v,h+random()**3*.9,2,.8+random()*2.5,.45+random()**4*1.6,group);
+      if(random()<.0007)data.push(u,v,h,2,5,2,group,u,v,h,2,29,.46,group);
     }
   }
-  // Bundled trajectories and faster packets. Phase advances in the vertex shader.
-  for(let track=0;track<62;track++){
-    const main=track<40;
-    const r=main?1.74+(random()-.5)*.105:1.25+random()*.92;
-    const tilt=main?.405+random()*.087:.22+random()*.46;
-    const count=(main?750:480)*(small?.55:1);
-    for(let j=0;j<count;j++) {
-      const phase=(j+random())/count*tau;
-      const k=main?Math.pow(random(),4)*.092:0;
-      const bright=main?.21+random()*.35:.23;
-      data.push(phase,r+k,tilt+k*.3,1,main?1.42:1,bright,.45+track*.004);
-      if(random()<.034) data.push(phase,r+k,tilt,2,1+random()*2.9,1.4,.44);
-      if(main&&random()<.064) data.push(phase,r,tilt,1,23,.12,.3);
-    }
+  for(let i=0;i<(small?13:33);i++){
+    for(let j=0;j<420;j++) data.push(4.4*random(),i*.025,(random()-.5)*.04,3,random()**8*3+1,.24,0);
   }
-  // Outer field supplies depth cues, with the brightest points near the orbital plane.
-  for(let j=0;j<1450;j++){
-    const x=random()*4.4-2.2,y=random()*3.2-1.6;
-    if(x*x+y*y<1.04)continue;
-    data.push(x,y,random()*3-1.5,3,random()*2+.45,.25+random()*.66,random());
-  }
+  for(let i=0;i<1200;i++)data.push(4.4*random()-2.2,3.2*random()-1.6,random()*3-1.5,4,random()*2+.5,.26+random()*.7,0);
   return new Float32Array(data);
 }
 
@@ -129,17 +128,19 @@ function createScene(gl,small){
     gl.enableVertexAttribArray(slot);
     gl.vertexAttribPointer(slot,n,gl.FLOAT,false,28,offset);
   }
-  const [camera,clock,focus]=['camera','clock','focus'].map(k=>gl.getUniformLocation(program,k));
+  const [camera,clock,stage]=['camera','clock','stage'].map(k=>gl.getUniformLocation(program,k));
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE,gl.ONE);
   return {
-    draw(time,x,y,dx,dy,fx,fy,zoom){
+    draw(time,x,y,dx,dy,from,to,amount,zoom,light){
       const width=gl.drawingBufferWidth;
       gl.viewport(0,0,width,gl.drawingBufferHeight);
+      gl.clearColor(+light,+light,+light,1);
       gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.blendEquation(light?gl.FUNC_REVERSE_SUBTRACT:gl.FUNC_ADD);
       gl.uniform4f(camera,x,y,dx,dy);
-      gl.uniform4f(clock,time,width/1080,small?2:1,zoom);
-      gl.uniform2f(focus,fx,fy);
+      gl.uniform4f(clock,time,width/1080,small?1.54:1,zoom);
+      gl.uniform4f(stage,from,to,amount,+light);
       gl.drawArrays(gl.POINTS,0,points.length/7);
     },
     dispose(){gl.deleteBuffer(buffer);gl.deleteProgram(program)}
@@ -151,29 +152,43 @@ function renderer(canvas,ready){
   const gl=canvas.getContext("webgl",{alpha:false,antialias:false,depth:false,powerPreference:"low-power"});
   if(!gl)return ()=>{};
   let scene,frame,previous=0,visible=false,lost=false,painted=false;
-  let dx=0,dy=0,x=0,y=0,time=0,slow=0,quality=1,fx=-4,fy=0;
+  let dx=0,dy=0,x=0,y=0,time=0,slow=0,quality=1,from=0,to=0,progress=1;
   const state={width:0,small:false,vx:0,vy:0,spin:0,pitch:0,scroll:0};
   function resize(){
     const width=Math.round(state.width*quality);
     if(width>0&&width!==canvas.width){canvas.width=width;canvas.height=Math.round(width*8/11)}
   }
   function render(now){
-    const ms=previous?Math.min(80,now-previous):16;
+    // Keep ambient motion gentle but finish a selection in real elapsed time,
+    // even on devices that need the smaller geometry budget.
+    const elapsed=previous?now-previous:16;
+    const ms=Math.min(80,elapsed);
     previous=now;
     time+=ms*.001;
-    if(ms>29&&time>1&&quality===1&&++slow>10){
-      quality=.82;
+    if(ms>33&&quality===1&&++slow>=5){
+      quality=.78;
       resize();
       if(!state.small){scene.dispose();scene=createScene(gl,true)}
     }
-    const {vx,vy,spin,pitch,scroll,focusX,focusY}=state;
+    const {vx,vy,spin,pitch,scroll,index,light}=state;
     const a=1-Math.exp(-ms*.006);
     dx+=(vx-dx)*a;dy+=(vy-dy)*a;
     x+=(spin+dx*.19+scroll*.32-x)*a;
     y+=(pitch+dy*.12-scroll*.13-y)*a;
-    fx+=(focusX-fx)*a;fy+=(focusY-fy)*a;
-    scene.draw(time,x,y,dx,dy,fx,fy,1-scroll*.16);
-    if(!painted){painted=true;ready(true)}
+    if(index!==to){
+      if(progress>=.5)from=to;
+      to=index;
+      progress=from===to?1:0;
+    }
+    progress=Math.min(1,progress+elapsed/720);
+    const amount=progress*progress*(3-2*progress);
+    scene.draw(time,x,y,dx,dy,from,to,amount,1-scroll*.16,light);
+    const mode=light?"light":"dark";
+    if(painted!==mode){
+      painted=mode;
+      // Expose the canvas only after the compositor has the matching frame.
+      requestAnimationFrame(()=>{if(painted===mode)ready(mode)});
+    }
     frame=requestAnimationFrame(render);
   }
   function sync(){
@@ -217,7 +232,7 @@ export function start(canvas){
   let near=false,painted=false,spin=0,pitch=0,drag,send;
   function ready(value){
     painted=value;
-    canvas.classList.toggle("live",painted&&motion());
+    canvas.classList.toggle("live",painted===root.dataset.mode&&motion());
   }
   if(canvas.transferControlToOffscreen&&window.Worker){
     const worker=new Worker(canvas.dataset.module,{type:"module"});
@@ -230,8 +245,9 @@ export function start(canvas){
     send=renderer(canvas,ready);
   }
   function light(){
-    const node=scope.querySelector('[aria-pressed=true]');
-    send({spin,focusX:Number(node.dataset.x),focusY:Number(node.dataset.y)});
+    ready(painted);
+    const index=Number(scope.dataset.index);
+    send({spin,pitch,index,light:root.dataset.mode==="light"});
   }
   function resize(){
     send({width:Math.min(1584,Math.round(canvas.clientWidth*Math.min(2,devicePixelRatio))),small:innerWidth<720});
@@ -258,7 +274,8 @@ export function start(canvas){
     send({vx,vy,spin,pitch});
   });
   canvas.addEventListener('pointerleave',()=>send({vx:0,vy:0}));
-  scope.addEventListener('stage',e=>{spin+=e.detail*.41;light()});
+  scope.addEventListener('stage',e=>{spin=pitch=0;light()});
+  new MutationObserver(light).observe(root,{attributeFilter:['data-mode']});
   light();resize();
   window.addEventListener('scroll',()=>{if(near)send({scroll:Math.min(1,scrollY/innerHeight)})},{passive:true});
   new IntersectionObserver(([entry])=>{near=entry.isIntersecting;sync()}).observe(canvas);
@@ -271,10 +288,10 @@ export function start(canvas){
 
 
 // Use the same first frame when hardware acceleration or motion is unavailable.
-export function poster(canvas){
+export function poster(canvas,light=false,index=0){
   const gl=canvas.getContext('webgl',{alpha:false,depth:false,antialias:false,preserveDrawingBuffer:true});
   const scene=createScene(gl,false);
-  scene.draw(0,0,0,0,0,-1.62,.46,1);
+  scene.draw(0,0,0,0,0,index,index,1,1,light);
   scene.dispose();
   return canvas.toDataURL('image/webp',.89);
 }

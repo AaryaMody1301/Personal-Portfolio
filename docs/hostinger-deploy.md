@@ -12,9 +12,9 @@ Use unique `PORTFOLIO_REPORTS_DIR` paths within `reports/`. Reports from a targe
 
 ## Build and package
 
-Run `npm run build`, `npm run check`, `npm run test:release`, `npm run test:ci`, and `npm run package:hostinger` using PowerShell 7. The package is `output/portfolio-hostinger.zip`.
+Run `npm run build`, `npm run check`, `npm run test:release`, `npm run test:ci`, and `npm run package:hostinger` with Python 3.10+ available as `python`. The package is `output/portfolio-hostinger.zip`.
 
-Manifest version 2 lists every generated HTML page plus the hashed runtime assets. The packager verifies the page/asset manifest, rejects unsafe/duplicate paths, compares each ZIP entry with its source bytes, and atomically replaces the completed package. It excludes development code, reports, credentials, backups and source media not needed at runtime.
+Manifest version 2 lists every generated HTML page plus the hashed runtime assets. The packager verifies the page/asset manifest, rejects links and unsafe or duplicate paths, writes 0755 directories and 0644 files, compares each ZIP entry with its source bytes, and atomically replaces the completed package. It excludes development code, reports, credentials, backups and source media not needed at runtime.
 
 The ZIP contains the homepage, case-study directory indexes, `.htaccess`, robots.txt, sitemap.xml, the manifest, resume, notices, and referenced fonts, images, CSS, JavaScript, video, and captions.
 

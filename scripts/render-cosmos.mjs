@@ -8,12 +8,15 @@ try {
   const page=await browser.newPage();
   const {outputFiles}=await build({entryPoints:["src/cosmos.mjs"],bundle:true,write:false,globalName:"cosmos"});
   await page.addScriptTag({content:outputFiles[0].text});
-  const url=await page.evaluate(()=>{
-    const canvas=document.createElement("canvas");
-    canvas.width=1430;
-    canvas.height=1040;
-    return window.cosmos.poster(canvas);
-  });
-  await writeFile("assets/images/cosmos.webp",Buffer.from(url.split(",")[1],"base64"));
-  await sharp("assets/images/cosmos.webp").resize(715).webp({quality:85}).toFile("assets/images/cosmos-small.webp");
+  for(const light of [false,true]){
+    const url=await page.evaluate(light=>{
+      const canvas=document.createElement("canvas");
+      canvas.width=1430;
+      canvas.height=1040;
+      return window.cosmos.poster(canvas,light);
+    },light);
+    const stem="assets/images/cosmos"+(light?"-light":"");
+    await writeFile(stem+".webp",Buffer.from(url.split(",")[1],"base64"));
+    await sharp(stem+".webp").resize(715).webp({quality:86}).toFile(stem+"-small.webp");
+  }
 }finally{await browser.close()}

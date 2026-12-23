@@ -12,7 +12,7 @@ test("order comparison responds to keyboard and explicit motion preferences", as
   page,
 }) => {
   await page.goto("/");
-  await page.locator("#work-prooflane .try summary").click();
+  await expect(page.locator("#work-prooflane .trace")).toBeVisible();
   const stage = page.locator(".trace");
   await page.getByLabel("Motion preference").selectOption("reduced");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
@@ -196,15 +196,15 @@ test("desktop and small-screen opening frames show the full interactive pipeline
     testInfo.project.name !== "desktop",
     "One dedicated layout measurement",
   );
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 844 });
+  for (const [width,height] of [[390,664],[390,844],[1440,844]]) {
+    await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     expect(
       await page
         .locator(".scope .step-controls button:last-of-type")
         .evaluate((el) => el.getBoundingClientRect().bottom + scrollY),
-    ).toBeLessThanOrEqual(844);
+    ).toBeLessThanOrEqual(height);
     if (width === 390)
       for (const link of await page
         .getByRole("link", { name: "Aarya Mody — Home", exact: true })
@@ -259,7 +259,7 @@ test("orbit controls still work without WebGL and honor reduced motion",async ({
   await page.getByRole("button",{name:"Next stage"}).click();
   await expect(page.locator("#stage-0")).toBeVisible();
   await page.getByLabel("Motion preference").selectOption("full");
-  await page.locator(".scope").scrollIntoViewIfNeeded();
+  await page.locator(".scope .universe").scrollIntoViewIfNeeded();
   await expect(page.locator(".still")).toBeVisible();
   await page.getByRole("searchbox",{name:"Search repositories"}).fill("DriftDoctor");
   await expect(page.locator(".repos a:visible")).toHaveCount(1);
@@ -269,7 +269,7 @@ test("inspect order IDs, scrub the holdout and select a sales region",async ({pa
   await page.goto("/projects/prooflane/");
   const orders=page.locator(".compare");
   await expect(orders.locator("output")).toContainText("ID mismatch");
-  await orders.getByText("ord_101",{exact:true}).click();
+  await orders.getByRole("button",{name:/^ord_101 .* ord_101$/}).click();
   await expect(orders.locator("output")).toContainText("IDs match");
   await page.goto("/projects/sales-forecasting/#demo");
   const forecast=await ready(page,"sales-forecasting");
@@ -287,4 +287,24 @@ test("inspect order IDs, scrub the holdout and select a sales region",async ({pa
   await japan.click();
   await expect(japan).toHaveAttribute("aria-pressed","true");
   await expect(page.locator(".regional-lead")).toContainText("Japan");
+});
+
+test("follow the order through review, replay and skill connections", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", {name:"Validation", exact:true}).click();
+  await expect(page.locator("#stage-3")).toContainText("ord_902");
+  await expect(page.locator('[data-formation="3"]')).toBeVisible();
+  await page.locator(".reset").click();
+  await expect(page.locator("#stage-0")).toBeVisible();
+  await page.locator(".trace-link").click();
+  await page.locator(".review summary").click();
+  await page.getByRole("button", {name:"Request correction"}).click();
+  await expect(page.locator(".review [role=status]")).toContainText("on hold");
+  await page.locator(".events button").nth(1).click();
+  await expect(page.locator(".balance b").first()).toHaveText("$0");
+  await page.locator(".events button").last().click();
+  await expect(page.locator(".replay output")).toContainText("agree");
+  await page.getByRole("button", {name:"PySpark",exact:true}).click();
+  await expect(page.locator(".relationship:visible")).toContainText("ERP");
 });
