@@ -3,32 +3,32 @@
   "pages": [
     {
       "path": "index.html",
-      "hash": "a1771e4b1ff590f89e13c3e1adbf51d55170415d68df63db6d92f2fe08011c69",
-      "bytes": 117672
+      "hash": "a795f4809fe35b39f35b9acecf1083f1462759bd064a53924c882e565cb4fbbd",
+      "bytes": 119385
     },
     {
       "path": "projects/prooflane/index.html",
-      "hash": "7b79db6bfeddf23e291863b335136c59bbb5dee6a730dab7df9fafc3b9045c9a",
+      "hash": "205c0370aca42d1ff5e7f3a08c918611ce652ed72d0220f43e8ff69a2a6da87a",
       "bytes": 29474
     },
     {
       "path": "projects/driftdoctor/index.html",
-      "hash": "54635f2b636a4ce4c9a82211c0aa09ecc5519d7a03f2659ea53922d81fc1f30a",
+      "hash": "f846f955bdb9d193d19c9be2bf93ba74a4b6a9acb70c674505ee68bb39f2155c",
       "bytes": 27172
     },
     {
       "path": "projects/stockpulse/index.html",
-      "hash": "c16854b30f676f1692307c106e92f00412eec6ef011d0c5990e486c4dbe77286",
+      "hash": "fcbbc74321005368979c209cb7066b0652155977ae81ecd35e9773f673607ad7",
       "bytes": 29790
     },
     {
       "path": "projects/sales-forecasting/index.html",
-      "hash": "37cccf4c636fefb19df97c1bcf5e27a5e9e08b8f4150aac616372e73bda4c254",
+      "hash": "10296989d05e7a44e8df523f9db24b5c8e57ff170a85558df218efe27694d404",
       "bytes": 34517
     },
     {
       "path": "projects/video-game-sales-dashboard/index.html",
-      "hash": "96af8e7a79b491dc84bdafca4f04532530d250802fb1639f18e74f5d46307bff",
+      "hash": "5990f6a1a5f8d5e18e3a0cafdb3d6da21d02c20bb2ed06506e92d796ed7845ad",
       "bytes": 43893
     }
   ],
@@ -47,9 +47,9 @@
     },
     {
       "source": "assets/images/cosmos-small.webp",
-      "path": "assets/images/cosmos-small.24f24aec0533.webp",
-      "hash": "24f24aec0533f716032450a23bc1a7b6d72b1eac1c73e4c8c25d882f8b99db6f",
-      "bytes": 83954
+      "path": "assets/images/cosmos-small.62fe7f551b1d.webp",
+      "hash": "62fe7f551b1d6a2c6f56e81532aacd0c3d97892e6ebf3ad56ae301ebe1d928d4",
+      "bytes": 41128
     },
     {
       "source": "assets/images/cosmos-light.webp",
@@ -59,9 +59,9 @@
     },
     {
       "source": "assets/images/cosmos-light-small.webp",
-      "path": "assets/images/cosmos-light-small.9580f207b94c.webp",
-      "hash": "9580f207b94cff2ef676b3700bd3ebe28d6a74c49a2975eda50183434e13a7bc",
-      "bytes": 94980
+      "path": "assets/images/cosmos-light-small.d95a2cc00bfa.webp",
+      "hash": "d95a2cc00bfad0b69a9440c462c4f06353bd3bb3c0082845af0afc94f7842595",
+      "bytes": 52836
     },
     {
       "source": "assets/images/projects/prooflane.webp",
@@ -293,15 +293,15 @@
     },
     {
       "source": "assets/css/style.css",
-      "path": "assets/css/style.ea95a5e56297.css",
-      "hash": "ea95a5e5629749483b398d2f169597e53ff45bb3b541aa5f0904d42a16938c91",
-      "bytes": 66699
+      "path": "assets/css/style.a3195ef18d77.css",
+      "hash": "a3195ef18d778ff905090f6ee2a37af2f9f0802368d68a5bd73b3d6fbbfde234",
+      "bytes": 67041
     },
     {
       "source": "assets/js/app.js",
-      "path": "assets/js/app.408ade4537d3.js",
-      "hash": "408ade4537d3740e7d74c6906e7d64d5150c870c500be3aa70f6913765630647",
-      "bytes": 30016
+      "path": "assets/js/app.753ba1b8b7a8.js",
+      "hash": "753ba1b8b7a8b4a5e21c48be5c06ad1e8e0ad04dd9871194a08916da8d52f23e",
+      "bytes": 30275
     }
   ]
 }

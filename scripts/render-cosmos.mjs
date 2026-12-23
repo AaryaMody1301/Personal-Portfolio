@@ -17,6 +17,6 @@ try {
     },light);
     const stem="assets/images/cosmos"+(light?"-light":"");
     await writeFile(stem+".webp",Buffer.from(url.split(",")[1],"base64"));
-    await sharp(stem+".webp").resize(715).webp({quality:86}).toFile(stem+"-small.webp");
+    await sharp(stem+".webp").resize(660).webp({quality:74,effort:6}).toFile(stem+"-small.webp");
   }
 }finally{await browser.close()}

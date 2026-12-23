@@ -238,7 +238,15 @@ test("pipeline, palette, skills, activity and technology filters",async ({page})
   await expect(page.locator(".network a.active")).toHaveText(/Prooflane/);
   await page.locator(".repos select").selectOption("DuckDB");
   await expect(page.locator(".repos a:visible")).toHaveCount(3);
-  await page.locator(".history button").last().click();
+  const activity=page.getByRole("slider",{name:"Portfolio commits by month"});
+  await activity.press("Home");
+  await expect(activity).toHaveAttribute("aria-valuetext","Jun 2025 · 10 commits");
+  await activity.press("ArrowRight");
+  await expect(page.locator(".month")).toContainText("Jul 2025 · 1 commit");
+  await activity.press("End");
+  await page.getByRole("button",{name:"Previous month"}).click();
+  await expect(page.locator(".month")).toContainText("Nov 2026 · 0 commits");
+  await page.getByRole("button",{name:"Next month"}).click();
   await expect(page.locator(".month")).toContainText("Dec 2026 · 8 commits");
 });
 

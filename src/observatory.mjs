@@ -92,13 +92,23 @@ export function skills(){
 }
 
 export function repositories(){
+  const months=activity.map((count,i)=>{
+    const date=new Date(Date.UTC(2025,i+5,1)).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"});
+    return `${date} · ${count} commit${count===1?"":"s"}`;
+  });
+  const last=months.length-1;
   return `<section id="github" class="wrap ruled"><div class="section-title"><h2>GitHub</h2><a class="textlink" href="${site.github}">@AaryaMody1301 ${arrow}</a></div>
   <div class="repo-grid"><div><h3>Portfolio commits</h3>
-  <div class="history">${activity.map((count,i)=>{
-    const date=new Date(Date.UTC(2025,i+5,1)).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"});
-    return `<button style="--height:${100*count/Math.max(...activity)}%" aria-label="${date} · ${count} commit${count===1?"":"s"}"></button>`;
-  }).join("")}</div>
-  <output class="month">Jun 2025 – Dec 2026</output>
+  <div class="history" style="--months:${months.length}">
+    ${activity.map((count,i)=>`<span aria-hidden="true" data-month="${months[i]}" style="--height:${100*count/Math.max(...activity)}%"></span>`).join("")}
+    <input hidden id="activity-month" type="range" min="0" max="${last}" value="${last}" aria-label="Portfolio commits by month" aria-valuetext="${months[last]}">
+  </div>
+  <div class="month-controls" hidden>
+    <output class="month" for="activity-month">${months[last]}</output>
+    <button aria-label="Previous month">${symbol('<path d="M21 12H3m7 7-7-7 7-7"/>')}</button>
+    <button aria-label="Next month">${symbol('<path d="M3 12h18m-7-7 7 7-7 7"/>')}</button>
+  </div>
+  <noscript><details><summary>Monthly commit counts</summary><ul>${months.map(month=>`<li>${month}</li>`).join("")}</ul></details></noscript>
   <p>My non-merge commits to <a href="${site.github}/Personal-Portfolio/commits/183ee02570bbda21e0d9cc0ad963c0939fc2f4b1/">this portfolio</a> through Dec 14, 2026.</p></div>
   <div class="repos"><div class="repo-filters" hidden><input type="search" aria-label="Search repositories" placeholder="Search repositories…"><label><span class="sr">Technology</span> <select><option value="">All technologies</option>${[...new Set(projects.flatMap(p=>p.stack))].sort().map(t=>`<option>${t}</option>`).join("")}</select></label></div><output class="found" hidden></output>
   <div class="results" tabindex="0" role="region" aria-label="Filtered repositories">${projects.map(p=>`<a href="${p.repo}" data-stack="${p.stack.join('|')}"><small>${p.featured?"Featured work · ":""}${p.category}</small><b>${p.title} ${arrow}</b><span>${p.summary}</span><small>${p.stack.join(' · ')}</small></a>`).join("")}</div></div>

@@ -177,22 +177,26 @@ function explorer(){
   apply();
   search.addEventListener("input",apply);
   filter.addEventListener("change",apply);
-  const history=one(".history"),bars=all("button",history);
-  const month=one(".month");
-  function showMonth(bar){
-    if(!bar)return;
-    bars.forEach(button=>button.setAttribute("aria-pressed",button===bar));
-    month.textContent=bar.getAttribute("aria-label");
+  const slider=one("#activity-month"),bars=all(".history [data-month]");
+  const controls=one(".month-controls"),month=one(".month");
+  const [previous,next]=all("button",controls);
+  function showMonth(index){
+    slider.valueAsNumber=index;
+    const selected=bars[slider.valueAsNumber];
+    bars.forEach(bar=>bar.classList.toggle("current",bar===selected));
+    month.value=selected.dataset.month;
+    slider.setAttribute("aria-valuetext",month.value);
   }
-  history.addEventListener("pointermove",event=>{
-    if(event.pointerType==="mouse")return;
-    const rect=history.getBoundingClientRect();
-    showMonth(bars[Math.floor((event.clientX-rect.left)/rect.width*bars.length)]);
+  slider.hidden=controls.hidden=false;
+  showMonth(slider.valueAsNumber);
+  slider.addEventListener("input",()=>showMonth(slider.valueAsNumber));
+  slider.addEventListener("pointermove",event=>{
+    if(event.pointerType!=="mouse"||event.buttons)return;
+    const index=Math.floor(event.offsetX/slider.clientWidth*bars.length);
+    if(index!==slider.valueAsNumber)showMonth(index);
   });
-  for(const bar of bars){
-    const show=()=>showMonth(bar);
-    for(const type of ['pointerenter','focus','click'])bar.addEventListener(type,show);
-  }
+  previous.addEventListener("click",()=>showMonth((slider.valueAsNumber+bars.length-1)%bars.length));
+  next.addEventListener("click",()=>showMonth((slider.valueAsNumber+1)%bars.length));
   const time=one('.place time');
   const ist=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
   function tick(){time.textContent=ist.format(new Date())+' IST'}
