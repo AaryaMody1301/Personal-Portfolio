@@ -3,32 +3,32 @@
   "pages": [
     {
       "path": "index.html",
-      "hash": "10e843642cd05514fa8a1850ce150bc6dd8b316090f80cc8709fd10a50e7b37a",
+      "hash": "64cdd878974e91f365cfbf25275bcc8038fd37ac9f6f198d647be1452a2faf77",
       "bytes": 119385
     },
     {
       "path": "projects/prooflane/index.html",
-      "hash": "bfeae2bde004e5cf1a972287c9af5beb6bd581e19ea61e09311f3f9af6eadeb0",
+      "hash": "5fe5ff2337619072e0eead435679d879f8d7dfa9fc48d209ac03c881e02efc4a",
       "bytes": 29474
     },
     {
       "path": "projects/driftdoctor/index.html",
-      "hash": "611e924f2db12e30b635a6dbb9edeea9ad2cc214bbd0bec6f6b48495d1bf6bba",
+      "hash": "6001f65d568bad2e6d1bc47e70ceeeeab0ec54d82f12e472bde11e342f222685",
       "bytes": 27172
     },
     {
       "path": "projects/stockpulse/index.html",
-      "hash": "e92506b124692fa8d937bc91e655ef963a9fe76c2173dbab17803aaf15e1ffc9",
+      "hash": "45df017dc49f635ae7fc7a9f9821f69890557e9500d16bf27b00935a90b94619",
       "bytes": 29790
     },
     {
       "path": "projects/sales-forecasting/index.html",
-      "hash": "b8f811a523f0c08687721f845fc949d8719890b276f614a73d89bc57225f87f3",
+      "hash": "3bcfb900c325b52f82bb20586883a02799b15265bb5e43a8e8ba44b9358b85f8",
       "bytes": 34517
     },
     {
       "path": "projects/video-game-sales-dashboard/index.html",
-      "hash": "afa554386fdfc5e6377cd7e6e246198bcd2d28f65daaf406bdfc7e86d09c6c33",
+      "hash": "3a96944c554f5c1325ca5eb2b5367ea6af2a647d3ee6cacc589ee47bc52e1903",
       "bytes": 43893
     }
   ],
@@ -293,15 +293,15 @@
     },
     {
       "source": "assets/css/style.css",
-      "path": "assets/css/style.8f68a49abcdd.css",
-      "hash": "8f68a49abcddaf2f5d7b8c6c0f800a9d2dfe2a6f4708a602c3e677fe96fd9e6a",
-      "bytes": 67063
+      "path": "assets/css/style.3065badd6892.css",
+      "hash": "3065badd68924eb4310346be5812e4ac03fe802fa2b434a1b3850ac4a3cf1984",
+      "bytes": 67142
     },
     {
       "source": "assets/js/app.js",
-      "path": "assets/js/app.753ba1b8b7a8.js",
-      "hash": "753ba1b8b7a8b4a5e21c48be5c06ad1e8e0ad04dd9871194a08916da8d52f23e",
-      "bytes": 30275
+      "path": "assets/js/app.248c26033906.js",
+      "hash": "248c260339069a30d7993370d7ae50dc00643d23393db67cebdcf499ce8a6b2d",
+      "bytes": 30114
     }
   ]
 }

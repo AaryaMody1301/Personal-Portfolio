@@ -1249,6 +1249,9 @@ footer input:focus-visible {
   padding: 9px 28px 9px 10px;
   background: var(--paper);
   color: var(--ink);
+  /* Mobile WebKit can lose inherited variables when a native select first appears. */
+  background-color: light-dark(#fbfcfe, #030508);
+  color: light-dark(#10121a, #f4f7ff);
   font-size: 15px;
 }
 .demo-kicker {

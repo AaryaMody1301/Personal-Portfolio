@@ -190,11 +190,6 @@ function explorer(){
   slider.hidden=controls.hidden=false;
   showMonth(slider.valueAsNumber);
   slider.addEventListener("input",()=>showMonth(slider.valueAsNumber));
-  slider.addEventListener("pointermove",event=>{
-    if(event.pointerType!=="mouse"||event.buttons)return;
-    const index=Math.floor(event.offsetX/slider.clientWidth*bars.length);
-    if(index!==slider.valueAsNumber)showMonth(index);
-  });
   previous.addEventListener("click",()=>showMonth((slider.valueAsNumber+bars.length-1)%bars.length));
   next.addEventListener("click",()=>showMonth((slider.valueAsNumber+1)%bars.length));
   const time=one('.place time');
