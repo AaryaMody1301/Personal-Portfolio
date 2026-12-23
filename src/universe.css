@@ -358,7 +358,7 @@ footer h2 span {color:var(--electric)}
 @supports(animation-timeline:view()){
  @keyframes approach {from{translate:0 24px}to{translate:0;opacity:1}}
  @keyframes align {from{scale:1.3;rotate:12deg}to{scale:1;rotate:0deg}}
- [data-motion=full] :is(.project>.cover,.project>a>.cover,.job,.about picture,.case .story section) {animation:approach linear both;animation-timeline:view();animation-range:entry 0% entry 34%}
+ [data-motion=full] :is(.project>.cover,.project>a>.cover,.job,.about picture,.case .story section:not(#demo)) {animation:approach linear both;animation-timeline:view();animation-range:entry 0% entry 34%}
  [data-motion=full] .signature {animation:align linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
 }
 .case-intro picture {min-width:0}

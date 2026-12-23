@@ -3,32 +3,32 @@
   "pages": [
     {
       "path": "index.html",
-      "hash": "a795f4809fe35b39f35b9acecf1083f1462759bd064a53924c882e565cb4fbbd",
+      "hash": "10e843642cd05514fa8a1850ce150bc6dd8b316090f80cc8709fd10a50e7b37a",
       "bytes": 119385
     },
     {
       "path": "projects/prooflane/index.html",
-      "hash": "205c0370aca42d1ff5e7f3a08c918611ce652ed72d0220f43e8ff69a2a6da87a",
+      "hash": "bfeae2bde004e5cf1a972287c9af5beb6bd581e19ea61e09311f3f9af6eadeb0",
       "bytes": 29474
     },
     {
       "path": "projects/driftdoctor/index.html",
-      "hash": "f846f955bdb9d193d19c9be2bf93ba74a4b6a9acb70c674505ee68bb39f2155c",
+      "hash": "611e924f2db12e30b635a6dbb9edeea9ad2cc214bbd0bec6f6b48495d1bf6bba",
       "bytes": 27172
     },
     {
       "path": "projects/stockpulse/index.html",
-      "hash": "fcbbc74321005368979c209cb7066b0652155977ae81ecd35e9773f673607ad7",
+      "hash": "e92506b124692fa8d937bc91e655ef963a9fe76c2173dbab17803aaf15e1ffc9",
       "bytes": 29790
     },
     {
       "path": "projects/sales-forecasting/index.html",
-      "hash": "10296989d05e7a44e8df523f9db24b5c8e57ff170a85558df218efe27694d404",
+      "hash": "b8f811a523f0c08687721f845fc949d8719890b276f614a73d89bc57225f87f3",
       "bytes": 34517
     },
     {
       "path": "projects/video-game-sales-dashboard/index.html",
-      "hash": "5990f6a1a5f8d5e18e3a0cafdb3d6da21d02c20bb2ed06506e92d796ed7845ad",
+      "hash": "afa554386fdfc5e6377cd7e6e246198bcd2d28f65daaf406bdfc7e86d09c6c33",
       "bytes": 43893
     }
   ],
@@ -293,9 +293,9 @@
     },
     {
       "source": "assets/css/style.css",
-      "path": "assets/css/style.a3195ef18d77.css",
-      "hash": "a3195ef18d778ff905090f6ee2a37af2f9f0802368d68a5bd73b3d6fbbfde234",
-      "bytes": 67041
+      "path": "assets/css/style.8f68a49abcdd.css",
+      "hash": "8f68a49abcddaf2f5d7b8c6c0f800a9d2dfe2a6f4708a602c3e677fe96fd9e6a",
+      "bytes": 67063
     },
     {
       "source": "assets/js/app.js",

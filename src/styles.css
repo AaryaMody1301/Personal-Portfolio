@@ -58,7 +58,8 @@ ol {
 html {
   scroll-padding-top: 20px;
 }
-html[data-motion="full"] {
+/* Keep case-study controls stationary during native fragment navigation. */
+html[data-motion="full"]:has(#hero) {
   scroll-behavior: smooth;
 }
 body {
