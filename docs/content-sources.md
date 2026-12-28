@@ -1,6 +1,6 @@
 # Content and asset sources
 
-The supplied resume is authoritative for employment, education, contact details, availability and professional skills. The published master resume SHA-256 is `ee0bcbfad252e33f07b9428b13c76c56b7efe08a261552604d3ae190c1e12115`. Both supplied portrait files retain their original bytes. The Brentwood replay example uses illustrative order events and describes dry-run and sandbox validation.
+The supplied resume is authoritative for employment, education, contact details, availability and professional skills. The published master resume SHA-256 is `c5f5f5dd2785f05ebe3c4ecd9a40a413fe644ada4087a90bbea2db77552f440c`. Both supplied portrait files retain their original bytes. The Brentwood replay example uses illustrative order events and describes dry-run and sandbox validation.
 
 The actual title is Data Analyst I; Data Analytics & Engineering is positioning. Professional SQL/Python/Databricks/Power BI work is distinguished from personal-project technologies. PL-300 is an exam-preparation course; English C2 and German A2 are self-assessed. No new professional impact figures, credentials, testimonials or relocation claims are introduced.
 

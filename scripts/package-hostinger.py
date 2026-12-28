@@ -44,7 +44,7 @@ def package():
     if len(set(name.casefold() for name in files)) != len(files) or "index.html" not in files:
         raise ValueError("Duplicate path or missing root index")
     data = {name: source(name) for name in files}
-    if digest(data[RESUME]) != "ee0bcbfad252e33f07b9428b13c76c56b7efe08a261552604d3ae190c1e12115":
+    if digest(data[RESUME]) != "c5f5f5dd2785f05ebe3c4ecd9a40a413fe644ada4087a90bbea2db77552f440c":
         raise ValueError("Authoritative resume bytes changed")
     folders = sorted({p.as_posix() + "/" for name in files
                       for p in Path(name).parents if p != Path(".")})
